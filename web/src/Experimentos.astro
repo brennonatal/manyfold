@@ -1,0 +1,33 @@
+---
+import { lerRegistro, urlCenario } from "../../core/registro.ts";
+import type { Parametros } from "../../core/modelo";
+import { percentual, numero } from "./labs/formatos";
+
+const arquivos = import.meta.glob<string>("../../knowledge/experimentos/execucoes/*.json",
+  { query: "?raw", import: "default", eager: true });
+const registros = Object.keys(arquivos).sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }))
+  .map(nome => lerRegistro(arquivos[nome]));
+function link(parametros: Parametros) {
+  const url = new URL(urlCenario(Astro.url.href, parametros));
+  return url.search + url.hash;
+}
+if (!registros.length) throw Error("Nenhuma execução registrada");
+---
+{registros.map(({parametros, resultados, codigo, origem, algoritmo, versao}) => (
+  <article class="execucao">
+    <div class="lab-header">
+      <div>
+        <span class="tag">{origem}</span>
+        <h3>Setor S<sub>{parametros.T}</sub> ≥ {parametros.k}</h3>
+        <p>r = {numero(parametros.r, 2)} · N = {numero(parametros.N, 0)} · semente {parametros.semente} · λ = {numero(parametros.lambda, 2)}</p>
+      </div>
+      <a class="primary" href={link(parametros)}>Reproduzir ↗</a>
+    </div>
+    <p>Referência <strong>{percentual(resultados.p)}</strong> · {resultados.acertos} acertos ({percentual(resultados.frequencia, 2)}) · Inclinada <strong>{percentual(resultados.q)}</strong></p>
+    <details>
+      <summary>Método e registro JSON</summary>
+      <p class="mini-note">{algoritmo} · {codigo} · formato v{versao}</p>
+      <pre>{JSON.stringify({versao, codigo, origem, algoritmo, parametros, resultados}, null, 2)}</pre>
+    </details>
+  </article>
+))}

@@ -1,0 +1,18 @@
+---
+id: amostra-fixa
+tipo: decisao
+titulo: Manter a amostra fixa
+resumo: Isolar o efeito do limiar e da inclinação.
+status: adotada no simulador
+relacoes: [setor-binomial, monte-carlo, intencao-externa]
+capitulo: diario
+ordem: 1
+---
+
+### 11 de dezembro de 2026 · Uma amostra de referência
+
+**Decisão.** Guardamos as contagens por estado final. Mudar o limiar reclassifica trajetórias já sorteadas. Mudar o coeficiente inclina a probabilidade exata, mantendo a frequência intacta. Assim podemos separar a mudança do evento da mudança da medida.
+
+**Avanço.** Reproduzimos os [dois setores](#setor-binomial) com o gerador do caderno original. O caso de zero acertos motivou a exibição de mais casas decimais para eventos raros.
+
+**Questão aberta.** Com o mesmo orçamento de sorteios, quanto a amostragem por importância reduziria o erro na cauda? Falta medir a dispersão entre sementes e o tamanho efetivo da amostra. Essa comparação trata da precisão numérica. A [hipótese de intenção externa](#intencao-externa) continua sem validação empírica.

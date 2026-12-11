@@ -1,0 +1,160 @@
+---
+import "katex/dist/katex.min.css";
+import "../../css/layout.css";
+import "../../css/content.css";
+import "../../css/labs.css";
+import "../../css/print.css";
+import { areas, capitulos, compor, numero } from "../caderno";
+import Atlas from "../Atlas.astro";
+import Experimentos from "../Experimentos.astro";
+import Medida from "../labs/Medida.svelte";
+import Trajetorias from "../labs/Trajetorias.svelte";
+
+const { secao, mapa } = await compor();
+const modelos = [
+  { id: "laboratorio-monte-carlo", nome: "Trajetórias e setores", unidade: "monte-carlo", Simulador: Trajetorias },
+  { id: "laboratorio-medida", nome: "Mudança de medida", unidade: "mudanca-de-medida", Simulador: Medida },
+];
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <title>Espaço das variantes | Caderno de pesquisa</title>
+    <link rel="icon" href="data:,">
+    <noscript><style is:global>
+      button, input, .interativo, .top-actions, .execucao .primary { display: none !important; }
+      #seedOut { display: inline !important; }
+    </style></noscript>
+  </head>
+  <body>
+    <div class="progress" id="progress"></div>
+    <header class="topbar">
+      <a class="brand" href="#top"><span class="brand-mark">Ω</span><span>ESPAÇO DAS VARIANTES <small> / CADERNO DE PESQUISA</small></span></a>
+      <nav class="areas" aria-label="Áreas">
+        {areas.map(([id, nome]) => (
+          <a href={"#" + id} aria-label={nome}>
+            {id === "diario" ? <Fragment>Diário<span> de pesquisa</span></Fragment> : nome}
+          </a>
+        ))}
+      </nav>
+      <div class="top-actions">
+        <button aria-label="Alternar tema" id="theme" type="button">Tema claro</button>
+        <button id="print" type="button">Imprimir / PDF</button>
+      </div>
+    </header>
+    <main>
+      <div class="layout" id="top" data-area="top">
+        <aside class="sidebar">
+          <div class="sidebar-inner">
+            <div class="tag">SUMÁRIO / {numero(capitulos.length)} SEÇÕES</div>
+            <nav aria-label="Sumário">
+              {capitulos.map(([id, rotulo], i) =>
+                <a class="navlink" href={"#" + id}><span>{numero(i)}</span>{rotulo}</a>)}
+            </nav>
+            <div class="side-note">
+              <span class="tag">STATUS</span>
+              <p>Proposta conceitual<br>Sem validação empírica</p>
+              {modelos.map(({id, nome}) => <a href={"#" + id}>↗ {nome}</a>)}
+            </div>
+          </div>
+        </aside>
+        <div>
+          <div class="hero">
+            <div class="hero-copy">
+              <div class="eyebrow">
+                <span class="signal"></span>
+                PROPOSTA DE PESQUISA · 0.1
+              </div>
+              <h1>Espaço das<br><em>variantes.</em></h1>
+              <p class="subtitle">
+                Uma formalização probabilística e computacional inspirada em <i>Reality Transurfing</i>.
+              </p>
+              <p class="hero-description">
+                Um espaço de histórias possíveis, uma medida sobre seus futuros e uma hipótese que pode
+                ser submetida a teste.
+              </p>
+              <div class="hero-meta">
+                <span>DEZEMBRO 2026</span>
+                <span>TEORIA · SIMULAÇÃO · EXPERIMENTO</span>
+              </div>
+              <a class="primary" href="#resumo">Explorar proposta <span>↓</span></a>
+            </div>
+
+            <div class="hero-visual">
+              <img
+                class="hero-art"
+                src="./img/trajetorias.svg"
+                alt="Trajetórias possíveis partem do estado atual e se ramificam em setores futuros."
+              >
+              <div class="fig-label">
+                <span>FIG. 01</span> Trajetórias admissíveis e setor-alvo<br>
+                <small>Esquema conceitual; não representa universos observados.</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="content">
+            <noscript>O texto e os resultados padrão estão disponíveis. Ative o JavaScript para experimentar outros cenários.</noscript>
+            {capitulos.map(([id, rotulo, titulo]) => (
+              <section id={id} class="chapter" aria-labelledby={"heading-" + id}>
+                <h2 class="chapter-title" id={"heading-" + id}>{titulo ?? rotulo}</h2>
+                {secao(id).map(({id: unidade, Content}) => (
+                  <div id={unidade}>
+                    <Content />
+                    {modelos.filter(modelo => modelo.unidade === unidade).map(({id, nome}) => (
+                      <a class="abrir-modelo" href={"#" + id}>Explorar no laboratório · {nome} →</a>
+                    ))}
+                  </div>
+                ))}
+              </section>
+            ))}
+            <footer>
+              <span>ESPAÇO DAS VARIANTES / V0.1</span>
+              <a href="#top">Voltar ao início ↑</a>
+            </footer>
+          </div>
+        </div>
+      </div>
+
+      <div class="content paineis">
+        {modelos.map(({id, nome, Simulador}) => (
+          <section class="chapter anexo instrumento" id={id} data-area="laboratorio-monte-carlo" aria-label={nome}>
+            <div class="cabecalho-lab">
+              <h2 class="chapter-title">Laboratório</h2>
+              <nav class="modelos" aria-label="Modelos">
+                {modelos.map(modelo => (
+                  <a href={"#" + modelo.id} aria-current={modelo.id === id ? "page" : undefined}>
+                    {modelo.nome}
+                  </a>
+                ))}
+              </nav>
+            </div>
+            <div data-simulador><Simulador /></div>
+          </section>
+        ))}
+        <Atlas mapa={mapa} />
+        <section class="chapter anexo" id="experimentos" data-area="experimentos" aria-labelledby="titulo-experimentos">
+          <h2 class="chapter-title" id="titulo-experimentos">Experimentos</h2>
+          {secao("experimentos").map(({id, Content}) => <div id={id}><Content /></div>)}
+          <Experimentos />
+        </section>
+        <section class="chapter anexo" id="diario" data-area="diario" aria-labelledby="titulo-diario">
+          <h2 class="chapter-title" id="titulo-diario">Diário de pesquisa</h2>
+          {secao("diario").map(({id, Content}) => <div id={id}><Content /></div>)}
+        </section>
+      </div>
+    </main>
+    <script>
+      // Uma entrada sem importações dinâmicas também pode ser embutida para file://.
+      import "../navegacao";
+      import { hydrate } from "svelte";
+      import Medida from "../labs/Medida.svelte";
+      import Trajetorias from "../labs/Trajetorias.svelte";
+      hydrate(Medida, { target: document.querySelector("#laboratorio-medida [data-simulador]")! });
+      hydrate(Trajetorias, { target: document.querySelector("#laboratorio-monte-carlo [data-simulador]")! });
+    </script>
+  </body>
+</html>

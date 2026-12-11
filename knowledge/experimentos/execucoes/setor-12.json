@@ -1,0 +1,20 @@
+{
+  "versao": 1,
+  "codigo": "manyfold/1.0.0",
+  "origem": "Simulação sintética sob a medida de referência",
+  "algoritmo": "Propagação binomial exata, Monte Carlo com Mulberry32 por trajetória e passo, inclinação binária de p exata",
+  "parametros": {
+    "T": 12,
+    "r": 0.45,
+    "k": 12,
+    "N": 5000,
+    "semente": 2026,
+    "lambda": 0.8
+  },
+  "resultados": {
+    "p": 0.00006895252355493168,
+    "acertos": 0,
+    "frequencia": 0,
+    "q": 0.00015344369666675615
+  }
+}
