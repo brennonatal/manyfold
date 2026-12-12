@@ -1,7 +1,7 @@
 @page { size: A4; margin: 14mm; }
 
 @media print {
-  html, html.light {
+  :root, :root.light {
     --bg: #fff;
     --panel: #f5f7fa;
     --panel2: #eaf0f5;
@@ -20,11 +20,13 @@
     -webkit-print-color-adjust: exact;
   }
 
-  body { font-size: 11pt; }
+  body { font-size: 11pt; line-height: 1.55; }
   a { color: inherit; text-decoration: none; }
-  .topbar, .sidebar, .progress, .primary, footer a, .interativo, .abrir-modelo, .cabecalho-lab,
+  .menu, #inicio, #biblioteca, .topbar, .sidebar, .progress, .primary, footer a, .interativo, .abrir-modelo, .cabecalho-lab,
   button, input, .proximo, details { display: none !important; }
   .layout { display: block; }
+  #diario, #experimentos { break-before: page; }
+  .quadro-execucoes th, .quadro-execucoes td { padding: 7px; font-size: 10pt; }
   .content { padding: 0; max-width: none; }
 
   .hero {
@@ -43,12 +45,14 @@
   .hero-visual { width: 100%; }
   .hero h1 { margin-block: 7mm; font-size: 48pt; }
 
-  .chapter { padding: 24px 0; }
-  .chapter-title { font-size: 24pt; }
-  .chapter h2, .chapter h3 { break-after: avoid; }
+  .chapter { padding: 20px 0; }
+  .chapter-title { font-size: 23pt; margin-bottom: 16px; }
+  .chapter h2, .chapter h3, .chapter-title { break-after: avoid; }
+  .chapter h3 { margin: 22px 0 10px; }
+  .chapter p { margin-bottom: 12px; }
   .chapter p { orphans: 3; widows: 3; }
   .lab, .figure, .table-wrap, .katex-display, .concept-grid, .roadmap,
-  .execucao, .atlas, .plot-wrap, .stats, .ref, .callout {
+  .execucao, .marco, .plot-wrap, .stats, .ref, .callout {
     break-inside: avoid;
     box-shadow: none;
   }
@@ -60,7 +64,7 @@
   .lab .stats b { font-size: 20px; }
   .plot-wrap svg { max-height: 270px; }
   .chapter .katex-display, .plot-wrap { overflow: visible; }
-  .chapter .katex-display { font-size: 10pt; padding: 12px; }
+  .chapter .katex-display { font-size: 10pt; padding: 12px; margin: 14px 0 !important; }
   .chapter .katex-display > .katex { min-width: 0; }
 
   #atlas { break-before: page; }
@@ -71,14 +75,6 @@
   .anexo .execucao { margin: 14px 0; padding-top: 10px; }
   .execucao .lab-header { margin-bottom: 5px; }
   .execucao h3 { margin: 4px 0; font-size: 13pt; }
-  #diario, footer { break-inside: avoid; }
+  .diario-titulo, footer { break-inside: avoid; }
   footer { padding: 14px 0; }
-  .mapa { position: static; }
-  .atlas { grid-template-columns: 40% 1fr; gap: 8px; }
-  .atlas li a { font-size: 10px; padding: 4px; }
-  .foco-atlas { display: none; }
-  .mapa line, .mapa line.acesa { stroke: var(--chart); opacity: .6; stroke-width: 1; }
-  .mapa .escolhido circle, .mapa .vizinho circle { fill: var(--panel); stroke: var(--line); }
-  .mapa .escolhido text { fill: var(--text); }
-  .atlas li a.escolhido, .atlas li a.vizinho { color: var(--text); background: transparent; }
 }

@@ -41,8 +41,18 @@ for (const no of $('script[src], img, link[rel="stylesheet"]')) {
 
 assert.equal($(".navlink").length, 9);
 assert.equal($(".chapter:not(.anexo)").length, 9);
-assert.equal($(".ref").length, 8);
-assert.equal($(".ref a").length, 6);
+for (let i = 1; i <= 8; i++) {
+  assert.equal($("#ref-" + i).length, 1, "Referência publicada ausente: " + i);
+  if (i >= 3) assert.equal($("#ref-" + i + " a").length, 1);
+}
+assert.equal($("#biblioteca .fonte").length, $(".ref").length);
+assert.equal($(".areas a").length, 7);
+assert.equal($("#atlas-foco article").length, $("[data-nota-titulo]").length);
+assert.equal($(".quadro-execucoes tbody tr").length, $(".execucao").length);
+for (const fonte of $("[data-codigo]")) {
+  const caminho = $(fonte).attr("data-codigo");
+  assert.equal($(`pre[data-arquivo="${caminho}"]`).text(), readFileSync("../" + caminho, "utf8"));
+}
 assert.equal($(".katex-error, .math-inline, .math-display").length, 0);
 assert(!$(".chapter").clone().find(".katex").remove().end().text().includes("$"), "Delimitador TeX não renderizado");
 assert($(".chapter:not(.anexo) math").length >= 51);

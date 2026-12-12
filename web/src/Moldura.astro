@@ -1,0 +1,54 @@
+---
+import { areas, type Caderno } from "./caderno";
+import Icone from "./Icone.astro";
+interface Props { caderno: Caderno }
+const { foco, fontesCodigo } = Astro.props.caderno;
+---
+<div class="progress" id="progress" hidden></div>
+<aside class="menu">
+  <a class="brand" href="#inicio"><img alt="" src="./img/manyfold.svg" width="36" height="36"/>Manyfold</a>
+  <nav class="areas" aria-label="Áreas">
+    {areas.map(([id, nome, icone]) => (
+      <a href={"#" + id} aria-label={nome} title={nome}>
+        <Icone nome={icone} tamanho={19} /><span>{nome}</span>
+      </a>
+    ))}
+  </nav>
+  <div class="favoritos">
+    <span class="tag">Em foco</span>
+    {foco.map(n =>
+      <a href={"#" + n.id}>{n.titulo}</a>
+    )}
+  </div>
+  <div class="top-actions">
+    <button aria-label="Alternar tema" title="Alternar tema" id="theme" type="button">
+      <Icone nome="sol"/><Icone nome="lua"/><span>Tema claro</span>
+    </button>
+    <button id="print" type="button" title="Imprimir / PDF" aria-label="Imprimir / PDF">
+      <Icone nome="imprimir"/><span>Imprimir / PDF</span>
+    </button>
+  </div>
+</aside>
+<header class="topbar">
+  <button id="recolher" aria-label="Recolher navegação" aria-expanded="true" title="Recolher navegação"><Icone nome="painel" /></button>
+  <span class="trilha">Pesquisa <Icone nome="avancar" tamanho={14}/> <strong id="local">Visão geral</strong></span>
+  <button id="buscar" type="button" aria-label="Buscar no Manyfold">
+    <Icone nome="busca" tamanho={17}/><span>Buscar no Manyfold</span><kbd>⌘ K</kbd>
+  </button>
+</header>
+<dialog id="busca" aria-label="Busca global">
+  <div class="campo-busca">
+    <Icone nome="busca" tamanho={21}/>
+    <input autofocus type="search" autocomplete="off" id="termo" placeholder="Buscar assuntos, fontes, execuções…" aria-label="Termo de busca" />
+    <form method="dialog"><button aria-label="Fechar busca"><kbd>Esc</kbd></button></form>
+  </div>
+  <p role="status"></p>
+  <div class="resultados"></div>
+</dialog>
+<dialog id="codigo" aria-labelledby="arquivo">
+  <div class="campo-busca">
+    <Icone nome="codigo"/><strong id="arquivo"></strong>
+    <form method="dialog"><button aria-label="Fechar código"><Icone nome="fechar" /></button></form>
+  </div>
+  {fontesCodigo.map(({ caminho, texto }) => <pre hidden data-arquivo={caminho}>{texto}</pre>)}
+</dialog>

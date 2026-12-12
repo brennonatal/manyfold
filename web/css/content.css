@@ -391,48 +391,7 @@ table p {
   }
 }
 
-/* Atlas e registros de execução */
-.atlas {
-  display: grid;
-  grid-template-columns: 42% 1fr;
-  align-items: start;
-  gap: 25px;
-}
-
-.mapa {
-  position: sticky;
-  top: 130px;
-}
-
-.mapa svg {
-  width: 100%;
-  background: radial-gradient(ellipse at center, var(--panel2), transparent 66%);
-}
-
-.mapa line { stroke: var(--chart); opacity: .35; }
-.mapa .acesa { stroke: var(--accent); opacity: .95; stroke-width: 1.5; }
-.mapa circle { fill: var(--panel); stroke: var(--line); }
-.mapa text { fill: var(--text); font: 12px ui-monospace, monospace; }
-.mapa .vizinho circle { stroke: var(--accent); }
-.mapa .escolhido circle { fill: var(--accent); }
-.mapa .escolhido text { fill: var(--bg); }
-.foco-atlas { text-align: center; color: var(--sub); font-size: 14px; min-height: 4em; }
-.atlas ol { list-style: none; padding: 0; margin: 0; }
-.atlas li { border-bottom: 1px solid var(--line); margin: 0; padding: 0; }
-.atlas li a {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 12px;
-  align-items: baseline;
-  text-decoration: none;
-  font-size: 14px;
-  padding: 8px;
-  color: var(--sub);
-}
-.atlas li a span { font: 11px ui-monospace, monospace; color: var(--muted); }
-.atlas li a.vizinho { color: var(--accent); }
-.atlas li a.escolhido { background: var(--panel2); }
-.atlas li a small { margin-left: auto; color: var(--muted); text-align: right; }
+/* Registros de execução */
 .execucao {
   border-top: 1px solid var(--line);
   margin: 25px 0;
@@ -441,9 +400,3 @@ table p {
 .execucao .primary { white-space: nowrap; }
 .execucao summary { color: var(--accent); cursor: pointer; font-size: 14px; }
 .execucao pre { white-space: pre-wrap; background: var(--panel); font-size: 13px; padding: 16px; }
-
-@media (max-width: 960px) {
-  .atlas { grid-template-columns: 1fr; }
-  .mapa { position: static; max-width: 360px; margin: auto; width: 100%; }
-  .foco-atlas { min-height: 0; }
-}

@@ -7,6 +7,10 @@ status: simulação sintética
 relacoes: [trajetorias, setores, monte-carlo, mudanca-de-medida]
 capitulo: experimentos
 ordem: 1
+historico:
+  - data: "2026-12-11"
+    titulo: Dois setores reproduzidos na mesma amostra
+    resumo: O setor mais raro teve zero acertos, embora sua probabilidade exata seja positiva. O ensaio verifica a simulação.
 ---
 
 ### Uma amostra, dois setores

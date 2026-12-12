@@ -13,6 +13,13 @@ const notas = defineCollection({
     resumo: texto.max(120),
     status: texto,
     relacoes: z.array(id),
+    historico: z.array(z.object({
+      data: z.iso.date(),
+      titulo: texto,
+      resumo: texto,
+    }).strict()).optional(),
+    intuicao: texto.optional(),
+    implementacao: z.array(z.string().regex(/^(core|tests)\/[a-z0-9.-]+\.ts$/)).optional(),
     capitulo: id,
     ordem: z.number().int().positive(),
   }).strict(),

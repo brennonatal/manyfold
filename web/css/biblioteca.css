@@ -1,0 +1,99 @@
+#biblioteca a {
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+#biblioteca a:hover { text-decoration: underline; }
+#biblioteca p { margin: 0; }
+
+.leitura-fontes,
+.leitura-fontes a,
+.filtros-fontes,
+.filtros-fontes > div,
+.original-fonte,
+.contextos-fonte {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.leitura-fontes {
+  font-size: 14px;
+  line-height: 1.55;
+  background: var(--panel);
+  border-left: 2px solid var(--accent2);
+  border-radius: 0 8px 8px 0;
+  padding: 15px 18px;
+  gap: 15px;
+}
+
+.leitura-fontes > svg { color: var(--accent2); flex-shrink: 0; }
+.leitura-fontes a { margin-left: auto; white-space: nowrap; }
+
+.filtros-fontes {
+  margin: 24px 0 14px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--sub);
+}
+
+.filtros-fontes > div { flex-wrap: wrap; }
+.filtros-fontes label { position: relative; }
+.filtros-fontes svg { position: absolute; top: 50%; transform: translateY(-50%); left: 12px; }
+.filtros-fontes input,
+.filtros-fontes select {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  height: 42px;
+  padding: 0 12px;
+  font: inherit;
+}
+
+.filtros-fontes input { width: 100%; min-width: 280px; padding-left: 40px; }
+.filtros-fontes input::placeholder { color: var(--muted); }
+.filtros-fontes select { cursor: pointer; }
+.filtros-fontes :is(input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+#biblioteca .lista-fontes { margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.lista-fontes .fonte:not([hidden]) {
+  display: grid;
+  grid-template-columns: 95px 1fr auto;
+  gap: 20px;
+  align-items: baseline;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.lista-fontes .fonte p { color: var(--text); }
+.indice-fonte { color: var(--sub); }
+.indice-fonte span { color: var(--accent); font: 12px ui-monospace, monospace; margin-right: 6px; }
+.contextos-fonte { font-size: 13px; margin-top: 6px; flex-wrap: wrap; gap: 3px 7px; }
+.original-fonte { gap: 4px; white-space: nowrap; }
+.original-fonte svg { width: 15px; }
+#limpar-fontes { margin-top: 18px; }
+
+@media (max-width: 850px) {
+  .leitura-fontes { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; }
+  .leitura-fontes a { grid-column: 2; margin-left: 0; }
+  .lista-fontes .fonte:not([hidden]) { grid-template-columns: 1fr auto; gap: 7px; }
+  .fonte > div { grid-column: 1 / -1; }
+  .original-fonte { grid-column: 2; grid-row: 1; }
+}
+
+@media (max-width: 565px) {
+  .filtros-fontes > div, .filtros-fontes label { width: 100%; }
+  .filtros-fontes input { min-width: 0; }
+}
+
+@media print {
+  /* As referências completas já estão no caderno. */
+  #biblioteca { display: none; }
+}
