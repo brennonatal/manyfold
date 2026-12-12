@@ -1,0 +1,19 @@
+---
+id: prototipo
+tipo: experimento
+titulo: Protótipo reproduzível
+resumo: Critérios de sucesso para a simulação sintética.
+status: plano de simulação
+relacoes: [monte-carlo, mundo-probabilistico]
+capitulo: arquitetura
+ordem: 3
+---
+
+<h3 id="mvp-reproduzível">5.3. MVP reproduzível</h3>
+
+- Universo de Markov finito, com estados, ações e transições discretas; cálculo exato por enumeração ou programação dinâmica como referência.
+- Simulação com NumPy/JAX, sementes registradas, trajetórias independentes e testes de normalização, suporte e convergência.
+- Painel de exploração de setores, distribuição de futuros, intervalo de incerteza e sensibilidade a $\lambda$; comparar políticas distintas com $\lambda = 0$.
+- Critério de sucesso: recuperar probabilidades analíticas dentro do erro amostral, reproduzir o caso nulo e detectar valores sintéticos de $\lambda$ injetados em dados de teste.
+
+A IA pode aprender $K$ e gerar cenários em sistemas complexos. Sua utilidade depende de calibração e validação fora da amostra; previsões plausíveis de um modelo generativo não constituem evidência de realidades alternativas.
