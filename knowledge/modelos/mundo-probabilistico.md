@@ -4,6 +4,7 @@ tipo: modelo
 titulo: Modelo de mundo
 resumo: Componentes e fluxo do modelo probabilístico proposto.
 status: proposta
+intuicao: Dado um ponto de partida e um conjunto de regras, o modelo gera caminhos possíveis. Para aplicá-lo a um caso real, será preciso comparar suas previsões com observações independentes.
 relacoes: [medida-de-referencia, prototipo]
 capitulo: arquitetura
 ordem: 1

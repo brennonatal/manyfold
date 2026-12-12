@@ -1,0 +1,37 @@
+---
+// Ilustração decorativa. Uma família de curvas atravessa o mesmo espaço.
+const curvas = Array.from({length: 49}, (_, i) => {
+  const u = i / 48;
+  const a = Math.sin(u * Math.PI);
+  const y = 189 - 115*u;
+  const d = `M -20 ${y} C 110 ${y-95*a} 150 ${255-40*u} 247 ${160-70*u}
+    S ${386-30*u} ${-80+266*u} ${475+60*u} ${121+132*u-100*a}
+    S 627 ${215-132*u} 743 ${129-142*u}`;
+  return {d, opac: (0.95 - 0.64*u) * (i % 4 === 0 ? 1 : 0.7)};
+});
+---
+<svg class="superficie" aria-hidden="true" viewBox="0 0 670 280" fill="none" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="fibra">
+      <stop stop-color="var(--accent)" stop-opacity="0"/>
+      <stop offset=".27" stop-color="var(--accent)" stop-opacity=".55"/>
+      <stop offset=".6" stop-color="var(--accent)"/>
+      <stop offset="1" stop-color="var(--accent2)"/>
+    </linearGradient>
+    <pattern id="malha" width="19" height="19" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".85" fill="var(--chart)" />
+    </pattern>
+    <radialGradient id="luz">
+      <stop stop-color="var(--accent)" stop-opacity=".13"/>
+      <stop offset="1" stop-color="var(--accent)" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="670" height="280" fill="url(#malha)" opacity=".34"/>
+  <ellipse cx="410" cy="126" rx="270" ry="170" fill="url(#luz)"/>
+  {curvas.map(({d, opac},i) => <path d={d} stroke="url(#fibra)" opacity={opac} stroke-width={i%8 ? 0.86 : 1.45}/>)}
+  {[ [247,160], [505,87], [475,121], [520,145], [219,120] ].map(([x,y],i) =>
+    <g transform={`translate(${x} ${y})`} fill={i===3 ? "var(--accent2)" : "var(--accent)"}>
+      <circle r="8" opacity=".11"/><circle r={i===0 ? 3 : 2.5} />
+    </g>
+  )}
+</svg>

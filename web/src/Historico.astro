@@ -1,0 +1,25 @@
+---
+import { dataCurta, tipos, type Caderno } from "./caderno";
+import Icone from "./Icone.astro";
+
+interface Props { marcos: Caderno["historico"]; compacto?: boolean }
+const { marcos, compacto = false } = Astro.props;
+const icones = {
+  conceito: "livro", modelo: "modelo", hipotese: "pergunta",
+  experimento: "lab", decisao: "decisao", referencia: "biblioteca",
+} as const;
+---
+<div class:list={["historico", { compacto }]}>
+  {marcos.map(({ titulo, resumo, tipo, data, id }) => (
+    <a href={"#" + id} class="marco" data-classe={tipo}>
+      <span class="pictograma"><Icone nome={icones[tipo]} tamanho={17} /></span>
+      <span class="marco-corpo">
+        <span class="marco-tipo">{tipos[tipo]} <time datetime={data}>{dataCurta(data)}</time></span>
+        <strong>{titulo}</strong>
+        {!compacto && <span>{resumo}</span>}
+      </span>
+      <Icone nome="avancar" tamanho={15} />
+    </a>
+  ))}
+  {!marcos.length && <p>Ainda não há marcos registrados.</p>}
+</div>

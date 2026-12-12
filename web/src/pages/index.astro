@@ -3,14 +3,23 @@ import "katex/dist/katex.min.css";
 import "../../css/layout.css";
 import "../../css/content.css";
 import "../../css/labs.css";
+import "../../css/painel.css";
+import "../../css/biblioteca.css";
+import "../../css/atlas.css";
 import "../../css/print.css";
-import { areas, capitulos, compor, numero } from "../caderno";
+import Moldura from "../Moldura.astro";
+import Historico from "../Historico.astro";
+import Contexto from "../Contexto.astro";
+import Biblioteca from "../Biblioteca.astro";
+import VisaoGeral from "../VisaoGeral.astro";
+import { capitulos, compor, numero, tipos } from "../caderno";
 import Atlas from "../Atlas.astro";
 import Experimentos from "../Experimentos.astro";
 import Medida from "../labs/Medida.svelte";
 import Trajetorias from "../labs/Trajetorias.svelte";
 
-const { secao, mapa } = await compor();
+const caderno = await compor();
+const { secao, mapa, historico } = caderno;
 const modelos = [
   { id: "laboratorio-monte-carlo", nome: "Trajetórias e setores", unidade: "monte-carlo", Simulador: Trajetorias },
   { id: "laboratorio-medida", nome: "Mudança de medida", unidade: "mudanca-de-medida", Simulador: Medida },
@@ -22,29 +31,15 @@ const modelos = [
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="dark light">
-    <title>Espaço das variantes | Caderno de pesquisa</title>
-    <link rel="icon" href="data:,">
+    <title>Manyfold · Visão geral</title>
+    <link rel="icon" href="./img/manyfold.svg">
     <noscript><style is:global>
-      button, input, .interativo, .top-actions, .execucao .primary { display: none !important; }
+      button, input, .interativo, .topbar, .top-actions, .execucao .primary { display: none !important; }
       #seedOut { display: inline !important; }
     </style></noscript>
   </head>
   <body>
-    <div class="progress" id="progress"></div>
-    <header class="topbar">
-      <a class="brand" href="#top"><span class="brand-mark">Ω</span><span>ESPAÇO DAS VARIANTES <small> / CADERNO DE PESQUISA</small></span></a>
-      <nav class="areas" aria-label="Áreas">
-        {areas.map(([id, nome]) => (
-          <a href={"#" + id} aria-label={nome}>
-            {id === "diario" ? <Fragment>Diário<span> de pesquisa</span></Fragment> : nome}
-          </a>
-        ))}
-      </nav>
-      <div class="top-actions">
-        <button aria-label="Alternar tema" id="theme" type="button">Tema claro</button>
-        <button id="print" type="button">Imprimir / PDF</button>
-      </div>
-    </header>
+    <Moldura caderno={caderno} />
     <main>
       <div class="layout" id="top" data-area="top">
         <aside class="sidebar">
@@ -101,10 +96,11 @@ const modelos = [
             {capitulos.map(([id, rotulo, titulo]) => (
               <section id={id} class="chapter" aria-labelledby={"heading-" + id}>
                 <h2 class="chapter-title" id={"heading-" + id}>{titulo ?? rotulo}</h2>
-                {secao(id).map(({id: unidade, Content}) => (
-                  <div id={unidade}>
-                    <Content />
-                    {modelos.filter(modelo => modelo.unidade === unidade).map(({id, nome}) => (
+                {secao(id).map(nota => (
+                  <div id={nota.id} data-nota-titulo={nota.titulo} data-nota-tipo={tipos[nota.tipo]}>
+                    <Contexto nota={nota} mapa={mapa} laboratorio={modelos.find(m => m.unidade === nota.id)?.id} />
+                    <nota.Content />
+                    {modelos.filter(modelo => modelo.unidade === nota.id).map(({id, nome}) => (
                       <a class="abrir-modelo" href={"#" + id}>Explorar no laboratório · {nome} →</a>
                     ))}
                   </div>
@@ -120,6 +116,7 @@ const modelos = [
       </div>
 
       <div class="content paineis">
+        <VisaoGeral caderno={caderno} />
         {modelos.map(({id, nome, Simulador}) => (
           <section class="chapter anexo instrumento" id={id} data-area="laboratorio-monte-carlo" aria-label={nome}>
             <div class="cabecalho-lab">
@@ -135,21 +132,38 @@ const modelos = [
             <div data-simulador><Simulador /></div>
           </section>
         ))}
-        <Atlas mapa={mapa} />
+        <Atlas mapa={mapa} modelos={modelos} />
+        <Biblioteca />
         <section class="chapter anexo" id="experimentos" data-area="experimentos" aria-labelledby="titulo-experimentos">
           <h2 class="chapter-title" id="titulo-experimentos">Experimentos</h2>
-          {secao("experimentos").map(({id, Content}) => <div id={id}><Content /></div>)}
           <Experimentos />
+          {secao("experimentos").map(nota => (
+            <div id={nota.id} data-nota-titulo={nota.titulo} data-nota-tipo={tipos[nota.tipo]}>
+              <nota.Content />
+              <Contexto nota={nota} mapa={mapa} />
+            </div>
+          ))}
         </section>
         <section class="chapter anexo" id="diario" data-area="diario" aria-labelledby="titulo-diario">
-          <h2 class="chapter-title" id="titulo-diario">Diário de pesquisa</h2>
-          {secao("diario").map(({id, Content}) => <div id={id}><Content /></div>)}
+          <h2 class="chapter-title" id="titulo-diario">Linha do tempo</h2>
+          <Historico marcos={historico} />
+          <h2 class="chapter-title diario-titulo">Diário de pesquisa</h2>
+          {secao("diario").map(nota => (
+            <div id={nota.id} data-nota-titulo={nota.titulo} data-nota-tipo={tipos[nota.tipo]}>
+              <nota.Content />
+              <Contexto nota={nota} mapa={mapa} />
+            </div>
+          ))}
         </section>
       </div>
     </main>
     <script>
       // Uma entrada sem importações dinâmicas também pode ser embutida para file://.
       import "../navegacao";
+      import "../atlas";
+      import "../biblioteca";
+      import "../busca";
+      import "../visitas";
       import { hydrate } from "svelte";
       import Medida from "../labs/Medida.svelte";
       import Trajetorias from "../labs/Trajetorias.svelte";
