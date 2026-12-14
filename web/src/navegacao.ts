@@ -1,3 +1,5 @@
+export {};
+document.documentElement.classList.add("com-js");
 const tema = document.querySelector<HTMLButtonElement>("#theme")!;
 const progresso = document.querySelector<HTMLElement>("#progress")!;
 const capitulos = document.querySelectorAll("#top .chapter");
@@ -7,7 +9,7 @@ const sumario = document.querySelector<HTMLElement>(".sidebar nav")!;
 
 function aplicarTema(claro: boolean) {
   document.documentElement.classList.toggle("light", claro);
-  tema.textContent = claro ? "Tema escuro" : "Tema claro";
+  tema.querySelector("span")!.textContent = claro ? "Tema escuro" : "Tema claro";
 }
 try { aplicarTema(localStorage.getItem("tema") === "claro"); } catch { /* Disco sem armazenamento */ }
 tema.addEventListener("click", () => {
@@ -19,11 +21,17 @@ document.getElementById("print")!.addEventListener("click", () => window.print()
 
 // As âncoras internas herdam a área que contém o texto ou o modelo.
 function atualizarArea() {
-  const area = document.querySelector<HTMLElement>(":target")?.closest<HTMLElement>("[data-area]")?.dataset.area ?? "top";
+  const area = document.querySelector<HTMLElement>(":target")?.closest<HTMLElement>("[data-area]")?.dataset.area ?? "inicio";
   for (const aba of abas) {
     if (aba.hash === "#" + area) aba.setAttribute("aria-current", "page");
     else aba.removeAttribute("aria-current");
   }
+  const selecionada = document.querySelector<HTMLElement>(".areas a[aria-current]")!;
+  const titulo = selecionada.getAttribute("aria-label")!;
+  document.querySelector("#local")!.textContent = titulo;
+  document.title = "Manyfold · " + titulo;
+  const nav = selecionada.parentElement!;
+  if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft = selecionada.offsetLeft - 14;
   progresso.hidden = area !== "top";
   atualizarLeitura();
 }
@@ -57,32 +65,33 @@ window.addEventListener("hashchange", atualizarArea);
 window.addEventListener("load", atualizarArea);
 atualizarArea();
 
-const atlas = document.querySelector<HTMLElement>(".atlas")!;
-const pontos = atlas.querySelectorAll<HTMLAnchorElement>("a");
-const legenda = atlas.querySelector<HTMLElement>(".foco-atlas")!;
-function destacar(hash: string) {
-  const vizinhos = new Set<string>();
-  for (const linha of atlas.querySelectorAll<SVGLineElement>("line")) {
-    const ids = linha.dataset.par!.split(" ");
-    const ligada = ids.includes(hash.slice(1));
-    linha.classList.toggle("acesa", ligada);
-    if (ligada) ids.forEach(id => vizinhos.add(id));
-  }
-  for (const ponto of pontos) {
-    const alvo = ponto.getAttribute("href")!;
-    ponto.classList.toggle("escolhido", hash === alvo);
-    ponto.classList.toggle("vizinho", vizinhos.has(alvo.slice(1)));
-    if (alvo === hash && ponto.title) legenda.textContent = ponto.title;
-  }
-}
-for (const ponto of pontos) {
-  const escolher = () => destacar(ponto.getAttribute("href")!);
-  ponto.addEventListener("mouseenter", escolher);
-  ponto.addEventListener("focus", escolher);
-}
-destacar("#mudanca-de-medida");
-
 for (const fonte of document.querySelectorAll<HTMLAnchorElement>('.ref a[href^="https://"]')) {
   fonte.target = "_blank";
   fonte.rel = "noopener noreferrer";
+}
+
+const recolher = document.querySelector<HTMLButtonElement>("#recolher")!;
+recolher.addEventListener("click", () => {
+  const recolhido = document.documentElement.classList.toggle("recolhido");
+  recolher.setAttribute("aria-expanded", String(!recolhido));
+  recolher.title = recolhido ? "Expandir navegação" : "Recolher navegação";
+  recolher.setAttribute("aria-label", recolher.title);
+});
+
+const codigo = document.querySelector<HTMLDialogElement>("#codigo")!;
+for (const botao of document.querySelectorAll<HTMLButtonElement>("button[data-codigo]")) {
+  botao.addEventListener("click", () => {
+    const caminho = botao.dataset.codigo!;
+    codigo.querySelector("strong")!.textContent = caminho;
+    for (const pre of codigo.querySelectorAll("pre")) {
+      pre.hidden = pre.dataset.arquivo !== caminho;
+    }
+    codigo.showModal();
+  });
+}
+
+for (const dialogo of document.querySelectorAll("dialog")) {
+  dialogo.addEventListener("click", evento => {
+    if (evento.target === dialogo) dialogo.close();
+  });
 }

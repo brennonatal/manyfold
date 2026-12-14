@@ -1,0 +1,20 @@
+---
+import { tipos, type Caderno } from "./caderno";
+import Icone from "./Icone.astro";
+interface Props { nota: Caderno["mapa"][number]; mapa: Caderno["mapa"]; laboratorio?: string }
+const {nota, mapa, laboratorio} = Astro.props;
+const conexoes = mapa.filter(n => nota.relacoes.includes(n.id) || n.relacoes.includes(nota.id));
+---
+<details class="contexto">
+  <summary>{tipos[nota.tipo]} · {nota.status} <span>Ver contexto</span></summary>
+  <p>{nota.intuicao ?? nota.resumo}</p>
+  <div class="contexto-links">
+    <a href="#atlas" data-atlas={nota.id}><Icone nome="atlas" tamanho={15} /> Ver no Atlas</a>
+    {laboratorio && <a href={"#" + laboratorio}><Icone nome="lab" tamanho={15} /> Abrir laboratório</a>}
+    {conexoes.map(n => <a href={"#" + n.id}>{n.titulo}</a>)}
+  </div>
+  {nota.implementacao?.map(caminho => (
+    <button class="interativo" data-codigo={caminho}><Icone nome="codigo" tamanho={15}/>{caminho}</button>
+  ))}
+  <code>knowledge/{nota.caminho}</code>
+</details>

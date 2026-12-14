@@ -1,0 +1,106 @@
+---
+import { dataCurta, fontes, pesquisa, registros, type Caderno } from "./caderno";
+import { distribuicaoExata, simular } from "../../core/modelo";
+import { numero, percentual } from "./labs/formatos";
+import Icone from "./Icone.astro";
+import Historico from "./Historico.astro";
+import Superficie from "./Superficie.astro";
+
+interface Props { caderno: Caderno }
+const { mapa, projeto, historico, revisoes, destaque } = Astro.props.caderno;
+const $ = await fontes();
+const totais = [
+  { rotulo: "Assuntos", valor: mapa.length, icone: "pilha", destino: "atlas", tipo: "" },
+  { rotulo: "Modelos", valor: mapa.filter(n => n.tipo === "modelo").length, icone: "modelo", destino: "atlas", tipo: "modelo" },
+  { rotulo: "Execuções", valor: registros.length, icone: "lab", destino: "experimentos" },
+  { rotulo: "Fontes", valor: $(".ref").length, icone: "biblioteca", destino: "biblioteca" },
+] as const;
+
+const { id, parametros: { T, r, N, k, semente }, resultados } = destaque;
+const dist = distribuicaoExata(T, r);
+const contagens = simular(T, r, N, semente);
+const teto = Math.ceil(Math.max(...dist, ...contagens.map(n => n / N)) * 20) / 20;
+const marcas = [1, .8, .6, .4, .2, 0];
+---
+<section id="inicio" data-area="inicio" aria-labelledby="titulo-pesquisa">
+  <div class="abertura">
+    <Superficie />
+    <div class="abertura-texto">
+      <a class="fase" href="#roadmap" title="Ver o programa de pesquisa"><span class="signal"></span>{pesquisa.fase}</a>
+      <h1 id="titulo-pesquisa">{projeto.titulo}</h1>
+      <p>{pesquisa.pergunta}</p>
+      <div class="atalhos">
+        <a href="#top" class="primary">Abrir caderno <Icone nome="seta" tamanho={16}/></a>
+        <a href="#atlas"><Icone nome="atlas" tamanho={16}/> Explorar Atlas</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="totais">
+    {totais.map(item => (
+      <a href={"#" + item.destino} data-tipo={"tipo" in item ? item.tipo : undefined}>
+        <span class="pictograma"><Icone nome={item.icone} tamanho={21} /></span>
+        <span><strong>{item.valor}</strong>{item.rotulo}</span>
+        <Icone nome="avancar" tamanho={15} />
+      </a>
+    ))}
+  </div>
+
+  <details id="novidades" class="bloco" data-revisoes={JSON.stringify(revisoes)} hidden>
+    <summary>Desde sua última visita <span></span></summary>
+    <div></div>
+  </details>
+
+  <div class="panorama">
+    <section class="bloco destaque">
+      <div class="linha-titulo">
+        <h2>Trajetórias e setores</h2>
+        <a href={"#" + id}>Ver execução <Icone nome="seta" tamanho={15}/></a>
+      </div>
+      <p>Estado final de {numero(N,0)} trajetórias simuladas · {T} passos</p>
+      <div class="mini-grafico" role="group" aria-label="Distribuição por estado final">
+        {marcas.map(n =>
+          <span class="grade" style={`bottom:${100*n}%`}>{(teto*n).toLocaleString("pt-BR", { style: "percent", maximumFractionDigits: 2 })}</span>
+        )}
+        {dist.map((massa, i) => {
+          const descricao = `Estado ${i} · ${percentual(massa)} de probabilidade · ${numero(contagens[i],0)} acertos`;
+          return <span tabindex="0" class:list={["barra", { alvo: i >= k }]} aria-label={descricao}>
+            <i style={`height:${100*massa/teto}%`}></i>
+            <b style={`bottom:${100*contagens[i]/N/teto}%`}></b>
+            <span>{T <= 16 || i % 2 === 0 || i === T ? i : ""}</span>
+            <small class="dica" aria-hidden="true">{descricao}</small>
+          </span>
+        })}
+      </div>
+      <div class="mini-legenda"><span>Referência</span><span>Setor ≥ {k}</span><span>Simulação</span></div>
+      <a href="#setor-binomial" class="balanco-inicio">
+        <span><strong>{resultados.acertos}</strong> acertos</span>
+        <span><strong>{percentual(resultados.p)}</strong> probabilidade exata do setor</span>
+      </a>
+    </section>
+
+    <section class="bloco">
+      <div class="linha-titulo">
+        <h2>Atividade recente</h2>
+        <a href="#diario">Ver tudo <Icone nome="seta" tamanho={15}/></a>
+      </div>
+      <Historico marcos={historico.slice(0,3)} compacto />
+    </section>
+
+    <section class="bloco perguntas">
+      <div class="linha-titulo"><h2>Questões em aberto</h2><Icone nome="pergunta"/></div>
+      {pesquisa.questoes.map(({texto, assunto}) =>
+        <a href={"#" + assunto}>{texto}<Icone nome="avancar" tamanho={15}/></a>
+      )}
+    </section>
+    <section class="bloco proximo-passo">
+      <div class="linha-titulo"><h2>Próximo passo</h2><Icone nome="ponto"/></div>
+      <p>{pesquisa.proximo}</p>
+      <a href="#laboratorio-monte-carlo">Abrir laboratório <Icone nome="seta" tamanho={16}/></a>
+    </section>
+  </div>
+  <footer>
+    <a href="#intencao-externa">Intenção externa · sem validação empírica</a>
+    <time datetime={pesquisa.atualizado}>Atualizado em {dataCurta(pesquisa.atualizado)}</time>
+  </footer>
+</section>

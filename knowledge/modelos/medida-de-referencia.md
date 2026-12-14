@@ -4,6 +4,7 @@ tipo: modelo
 titulo: Medida de referência
 resumo: Dinâmica de Markov, política e probabilidade de uma trajetória.
 status: definição
+intuicao: Dois caminhos podem ter o mesmo número de passos e probabilidades diferentes. A medida de referência leva em conta o ponto de partida e a chance de cada ação e transição ao longo do caminho.
 relacoes: [trajetorias, bibliografia]
 capitulo: modelo
 ordem: 2

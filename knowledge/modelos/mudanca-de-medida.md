@@ -7,6 +7,12 @@ status: resultado analítico
 relacoes: [medida-de-referencia, setores, intencao-externa, monte-carlo, bibliografia]
 capitulo: intencao
 ordem: 1
+intuicao: Imagine uma balança. A inclinação muda o peso relativo dos caminhos que chegam ao setor escolhido. Os caminhos continuam os mesmos. O novo peso vem da escolha de λ.
+implementacao: [core/modelo.ts, core/inclinacao.ts, tests/modelo.test.ts, tests/inclinacao.test.ts]
+historico:
+  - data: "2026-12-11"
+    titulo: Solução exata para a mudança de medida
+    resumo: O modelo binário permite calcular a probabilidade inclinada e recuperar a referência quando λ vale zero. O efeito é imposto pelo modelo.
 ---
 
 <h3 id="mudança-de-medida">3.1. Mudança de medida</h3>

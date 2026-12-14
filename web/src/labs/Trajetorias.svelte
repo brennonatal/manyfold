@@ -15,6 +15,7 @@
   const registro = $derived(registrar(c, res));
   let agente = $state(false);
   let histograma = $state(false);
+  let ampliar = $state(false);
   let fixo = $state.raw<Registro | null>(null);
   let mensagem = $state("");
   let link = $state("");
@@ -97,6 +98,11 @@
     copiar(link, "Link do cenário copiado.");
   }
 
+  function mostrarDistribuicao(ampliada: boolean) {
+    histograma = true;
+    ampliar = ampliada;
+  }
+
   function limparAvisos() {
     link = "";
     mensagem = "";
@@ -106,69 +112,98 @@
 <div class="lab trajetorias">
   <div class="lab-header">
     <div>
-      <span class="tag">LABORATÓRIO 02 / SIMULAÇÃO SINTÉTICA</span>
+      <span class="tag">SIMULAÇÃO SINTÉTICA</span>
       <h3>Trajetórias e setores</h3>
-      <p>Partindo de zero, o estado sobe uma unidade com probabilidade r ou permanece. O setor reúne as trajetórias que terminam em S<sub>T</sub> ≥ k.</p>
     </div>
-    <div class="alternador interativo">
-      <button aria-pressed={!agente} onclick={() => { agente = false; limparAvisos(); }}>Explorar</button>
-      <button aria-pressed={agente} onclick={() => { agente = true; limparAvisos(); }}>Para o agente</button>
+    <div class="atalhos-lab interativo">
+      <div class="alternador">
+        <button aria-pressed={!agente} onclick={() => { agente = false; limparAvisos(); }}>Explorar</button>
+        <button aria-pressed={agente} onclick={() => { agente = true; limparAvisos(); }}>Para o agente</button>
+      </div>
+      <button class="fixar" aria-pressed={!!fixo} onclick={() => fixo = fixo ? null : registro}>
+        {fixo ? "Encerrar comparação" : "Fixar para comparar"}
+      </button>
     </div>
   </div>
 
-  <div class:oculto={agente} class="explorar">
-    <div class="lab-controls mc-controls" oninputcapture={limparAvisos}>
-      <label for="steps">
-        Horizonte T <output id="stepsOut" for="steps">{c.T}</output>
-        <input id="steps" max="30" min="4" step="1" type="range" value={c.T}
-          oninput={e => { c.T = e.currentTarget.valueAsNumber; c.k = Math.min(c.k, c.T); }}>
-      </label>
-      <label for="rate">
-        Transição r <output id="rateOut" for="rate">{percentual(c.r, 0)}</output>
-        <input id="rate" max="0.95" min="0.05" step="0.01" type="range" bind:value={c.r}>
-      </label>
-      <label for="threshold">
-        Limiar k <output id="thresholdOut" for="threshold">{c.k}</output>
-        <input id="threshold" max={c.T} min="1" step="1" type="range" bind:value={c.k}>
-      </label>
-      <label for="sampleSize">
-        Trajetórias N <output id="sampleOut" for="sampleSize">{numero(c.N, 0)}</output>
-        <input id="sampleSize" max="20000" min="100" step="100" type="range" bind:value={c.N}>
-      </label>
-      <label for="tilt">
-        Inclinação λ <output for="tilt" id="tiltOut">{numero(c.lambda, 2)}</output>
-        <input id="tilt" max="5" min="-5" step="0.05" type="range" bind:value={c.lambda}>
-      </label>
-      <label for="seed">Semente <output id="seedOut" for="seed">{c.semente}</output>
-        <input type="number" required min="0" max="4294967295" step="1" id="seed" bind:this={seed}
-          value={c.semente} oninput={ajustarSemente} onblur={() => seed.value = String(c.semente)}>
-      </label>
+  <div class:oculto={agente} class="explorar bancada">
+    <div class="ajustes">
+      <h4>Parâmetros</h4>
+      <div class="lab-controls mc-controls" oninputcapture={limparAvisos}>
+        <label for="steps">
+          Horizonte T <output id="stepsOut" for="steps">{c.T}</output>
+          <input id="steps" max="30" min="4" step="1" type="range" value={c.T}
+            oninput={e => { c.T = e.currentTarget.valueAsNumber; c.k = Math.min(c.k, c.T); }}>
+        </label>
+        <label for="rate">
+          Transição r <output id="rateOut" for="rate">{percentual(c.r, 0)}</output>
+          <input id="rate" max="0.95" min="0.05" step="0.01" type="range" bind:value={c.r}>
+        </label>
+        <label for="threshold">
+          Limiar k <output id="thresholdOut" for="threshold">{c.k}</output>
+          <input id="threshold" max={c.T} min="1" step="1" type="range" bind:value={c.k}>
+        </label>
+        <label for="sampleSize">
+          Trajetórias N <output id="sampleOut" for="sampleSize">{numero(c.N, 0)}</output>
+          <input id="sampleSize" max="20000" min="100" step="100" type="range" bind:value={c.N}>
+        </label>
+        <label for="tilt">
+          Inclinação λ <output for="tilt" id="tiltOut">{numero(c.lambda, 2)}</output>
+          <input id="tilt" max="5" min="-5" step="0.05" type="range" bind:value={c.lambda}>
+        </label>
+        <label for="seed">Semente <output id="seedOut" for="seed">{c.semente}</output>
+          <input type="number" required min="0" max="4294967295" step="1" id="seed" bind:this={seed}
+            value={c.semente} oninput={ajustarSemente} onblur={() => seed.value = String(c.semente)}>
+        </label>
+      </div>
+      <div class="acoes interativo">
+        <button id="resample" onclick={() => abrir({...c, semente: (c.semente + 1) >>> 0}, "Nova semente. A distribuição de referência foi mantida.")}>Nova amostra</button>
+        <button onclick={() => abrir({...PADRAO, k: 12}, "Evento raro da amostra padrão, com k = 12.")}>Evento raro</button>
+        <button onclick={() => abrir(PADRAO, "Cenário padrão restaurado.")}>Restaurar cenário</button>
+      </div>
     </div>
-    <div class="acoes interativo">
-      <button id="resample" onclick={() => abrir({...c, semente: (c.semente + 1) >>> 0}, "Nova semente. A distribuição de referência foi mantida.")}>Nova amostra</button>
-      <button onclick={() => abrir({...PADRAO, k: 12}, "Evento raro da amostra padrão, com k = 12.")}>Evento raro</button>
-      <button onclick={() => abrir(PADRAO, "Cenário padrão restaurado.")}>Restaurar cenário</button>
+    <div class="resultados">
+      <div class="stats" aria-live="polite">
+        <div>
+          <span>Referência exata p</span><b id="exactMetric">{percentual(res.p)}</b>
+          {#if fixo}<small>Fixo {percentual(fixo.resultados.p)}</small>{/if}
+        </div>
+        <div>
+          <span>Monte Carlo</span><b id="mcMetric">{percentual(res.frequencia, 2)}</b>
+          {#if fixo}<small>Fixo {percentual(fixo.resultados.frequencia, 2)}</small>{/if}
+        </div>
+        <div>
+          <span>Inclinada exata q</span><b class="accent" id="inclinedMetric">{percentual(res.q)}</b>
+          {#if fixo}<small>Fixo {percentual(fixo.resultados.q)}</small>{/if}
+        </div>
+      </div>
+      <p class="balanco"><strong>{numero(res.acertos, 0)} acertos</strong> em {numero(c.N, 0)} trajetórias · erro absoluto <span id="errMetric">{erroAbsoluto(res.p, res.frequencia)} p.p.</span></p>
+      {#if res.acertos === 0 && res.p > 0}
+        <p class="aviso">Nenhuma ocorrência nesta amostra. A probabilidade exata continua positiva.</p>
+      {/if}
+      <div class="seletor-grafico interativo">
+        <div class="alternador">
+          <button aria-pressed={!histograma} onclick={() => histograma = false}>Rede de estados</button>
+          <button aria-pressed={histograma} onclick={() => mostrarDistribuicao(false)}>Distribuição final</button>
+        </div>
+        <button class="ampliar" aria-pressed={histograma && ampliar}
+          onclick={() => mostrarDistribuicao(!(histograma && ampliar))}>
+          {histograma && ampliar ? "Mostrar todos" : "Ampliar setor"}
+        </button>
+      </div>
+      {#if histograma}
+        <Histograma exata={linhas[c.T]} {contagens} N={c.N} k={c.k} lambda={c.lambda} {ampliar} />
+      {:else}
+        <Rede {linhas} r={c.r} k={c.k} />
+      {/if}
     </div>
-    <div class="stats" aria-live="polite">
-      <div><span>Referência exata p</span><b id="exactMetric">{percentual(res.p)}</b></div>
-      <div><span>Monte Carlo</span><b id="mcMetric">{percentual(res.frequencia, 2)}</b></div>
-      <div><span>Inclinada exata q</span><b class="accent" id="inclinedMetric">{percentual(res.q)}</b></div>
-    </div>
-    <p class="balanco"><strong>{numero(res.acertos, 0)} acertos</strong> em {numero(c.N, 0)} trajetórias · erro absoluto <span id="errMetric">{erroAbsoluto(res.p, res.frequencia)} p.p.</span></p>
-    {#if res.acertos === 0 && res.p > 0}
-      <p class="aviso">Nenhuma ocorrência nesta amostra. A probabilidade exata continua positiva.</p>
-    {/if}
-    <div class="alternador interativo">
-      <button aria-pressed={!histograma} onclick={() => histograma = false}>Rede de estados</button>
-      <button aria-pressed={histograma} onclick={() => histograma = true}>Distribuição final</button>
-    </div>
-    {#if histograma}
-      <Histograma exata={linhas[c.T]} {contagens} N={c.N} k={c.k} />
-    {:else}
-      <Rede {linhas} r={c.r} k={c.k} />
-    {/if}
-    <p class="mini-note">A amostra de referência usa Mulberry32. Mudar k reclassifica os mesmos caminhos. Mudar λ altera apenas q, a partir de p exata. {c.lambda === 0 ? "Com λ = 0, q = p." : "A inclinação é imposta por definição."} Não há validação empírica de intenção externa.</p>
   </div>
+
+  <p class:oculto={agente} class="mini-note explicacao">
+    Partindo de zero, o estado sobe uma unidade com probabilidade r ou permanece. O setor reúne as trajetórias que terminam em S<sub>T</sub> ≥ k.
+    A amostra de referência usa Mulberry32. Mudar k reclassifica os mesmos caminhos. Mudar λ altera apenas a medida inclinada, a partir de p exata.
+    {c.lambda === 0 ? "Com λ = 0, q = p." : "A inclinação é imposta por definição."} Não há validação empírica de intenção externa.
+  </p>
 
   {#if agente}
     <div class="interativo">
@@ -181,7 +216,6 @@
     <button onclick={exportar}>Exportar JSON</button>
     <button onclick={() => arquivo.click()}>Abrir JSON</button>
     <input hidden type="file" accept=".json,application/json" aria-label="Registro JSON" bind:this={arquivo} onchange={importar}>
-    <button onclick={() => fixo = fixo ? null : registro}>{fixo ? "Encerrar comparação" : "Fixar para comparar"}</button>
   </div>
   {#if link}
     <input class="link interativo" aria-label="Link do cenário" readonly value={link} onclick={e => e.currentTarget.select()}>

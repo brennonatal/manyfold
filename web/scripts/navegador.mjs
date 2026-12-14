@@ -7,7 +7,8 @@ import { lerRegistro, lerCenario, PADRAO } from "../../core/registro.ts";
 const enderecos = [process.env.PREVIA ?? "http://127.0.0.1:4321/", new URL("../dist/index.html", import.meta.url).href];
 const navegador = await chromium.launch();
 const erros = [];
-const paineis = ["top", "atlas", "laboratorio-monte-carlo", "laboratorio-medida", "experimentos", "diario"];
+const impressos = ["top", "atlas", "laboratorio-monte-carlo", "laboratorio-medida", "experimentos", "diario"];
+const paineis = ["inicio", "biblioteca", ...impressos];
 const visiveis = paineis.map(id => `#${id}:visible`).join(", ");
 
 async function conferir(url, width, js) {
@@ -43,6 +44,69 @@ async function conferir(url, width, js) {
   }
   console.log(new URL(url).protocol, width, js ? "interativo" : "sem JS");
   await p.goto(url);
+  await conferirPainel("inicio");
+  assert.match(await valor("titulo-pesquisa"), /Espaço das variantes/);
+  assert.equal(await p.locator(".totais a").count(), 4);
+  const destaque = await p.getAttribute(".destaque .linha-titulo a", "href");
+  const exemplo = lerRegistro(await p.textContent(destaque + " pre"));
+  assert.equal(await p.locator(".mini-grafico .barra").count(), exemplo.parametros.T + 1);
+  assert((await p.innerText(".balanco-inicio")).startsWith(String(exemplo.resultados.acertos)));
+  assert(!(await p.isVisible("#novidades")));
+  if (js) {
+    // O navegador só avisa quando já existe uma edição anterior para comparar.
+    await p.evaluate(() => {
+      const chave = "manyfold:visita:v1:" + location.pathname;
+      const edicao = JSON.parse(localStorage.getItem(chave));
+      edicao.find(n => n.id === "monte-carlo").hash = "antiga";
+      edicao.pop();
+      edicao.push({ id: "removido", titulo: "Item removido", hash: "anterior" });
+      localStorage.setItem(chave, JSON.stringify(edicao));
+    });
+    await p.reload();
+    await p.click("#novidades summary");
+    const mudancas = await valor("novidades");
+    assert.match(mudancas, /Atualizado · Monte Carlo/);
+    assert.match(mudancas, /Novo · Execução/);
+    assert.match(mudancas, /Removido · Item removido/);
+    await p.reload();
+    assert(!(await p.isVisible("#novidades")));
+    if (width > 840) {
+      await p.click("#recolher");
+      assert.equal(await p.getAttribute("#recolher", "aria-expanded"), "false");
+      await p.click("#recolher");
+    }
+    await p.click('.totais a[data-tipo="modelo"]');
+    await conferirPainel("atlas");
+    assert.equal(await p.inputValue("#atlas-tipo"), "modelo");
+    await p.selectOption("#atlas-tipo", "hipotese");
+    assert.equal(await p.innerText("#atlas-foco .selecionado h3"), "Intenção externa");
+    await p.click('[data-vizinho="mudanca-de-medida"]');
+    assert.equal(await p.inputValue("#atlas-tipo"), "");
+    await p.keyboard.press("Control+k");
+    await p.fill("#termo", "intencao externa");
+    await p.press("#termo", "Enter");
+    await conferirPainel("top");
+    assert.equal(new URL(p.url()).hash, "#intencao-externa");
+    await p.click("#buscar");
+    await p.fill("#termo", "zzzzz");
+    assert.match(await p.innerText("#busca"), /Nenhum resultado/);
+    await p.keyboard.press("Escape");
+  }
+  await abrirAba("biblioteca");
+  assert.equal(await p.locator("#biblioteca .fonte").count(), await p.locator(".ref").count());
+  assert.equal(await p.locator("#biblioteca .original-fonte").count(), await p.locator(".ref a").count());
+  if (js) {
+    await p.fill("#busca-fontes", "bosch");
+    await p.selectOption("#tipo-fonte", "Artigo");
+    assert.equal(await p.locator("#biblioteca .fonte:visible").count(), 1);
+    await p.click('.fonte:visible a[href="#evidencias"]');
+    await conferirPainel("top");
+    assert.equal(new URL(p.url()).hash, "#evidencias");
+  }
+  await abrirAba("diario");
+  assert(await p.locator("#diario .marco").count() >= 3);
+  await abrirAba("inicio");
+  await p.click(".abertura .primary");
   await conferirPainel("top");
   assert.equal(await p.locator(".navlink").count(), 9);
   assert.equal(await p.locator("#top .chapter:visible").count(), 9);
@@ -62,6 +126,17 @@ async function conferir(url, width, js) {
   await p.click('.mapa a[href="#mudanca-de-medida"]');
   await conferirPainel("top");
   assert.equal(new URL(p.url()).hash, "#mudanca-de-medida");
+  await p.click("#mudanca-de-medida summary");
+  assert.match(await p.innerText("#mudanca-de-medida .contexto"), /knowledge\/modelos\/mudanca-de-medida.md/);
+  if (js) {
+    await p.click('#mudanca-de-medida [data-codigo="core/modelo.ts"]');
+    assert.match(await p.innerText("#codigo pre:visible"), /function medidaInclinada/);
+    await p.keyboard.press("Escape");
+    await p.click("#mudanca-de-medida [data-atlas]");
+    await conferirPainel("atlas");
+    assert.equal(await p.innerText("#atlas-foco .selecionado h3"), "Mudança de medida");
+    await p.click('.mapa a[href="#mudanca-de-medida"]');
+  }
   await p.click('#mudanca-de-medida a[href="#laboratorio-medida"]');
   await conferirPainel("laboratorio-medida");
   assert.equal(await valor("qMetric"), "19,8%");
@@ -92,6 +167,7 @@ async function conferir(url, width, js) {
   await p.click('.modelos a[href="#laboratorio-monte-carlo"]:visible');
   await conferirPainel("laboratorio-monte-carlo");
   assert.equal(await p.locator(".rede line").count(), 156);
+  assert(await p.locator(".trajetorias .resultados").evaluate(el => el.clientHeight >= el.scrollHeight - 1));
   assert.match(await p.innerText(".balanco"), /539 acertos/);
   await botao("Distribuição final");
   const amostra = () => p.locator("#mcPlot circle").evaluateAll(els => els.map(el => el.textContent));
@@ -103,8 +179,13 @@ async function conferir(url, width, js) {
   assert.match(await p.innerText(".balanco"), /^0 acertos/);
   assert(await p.isVisible(".aviso"));
   assert.match(await p.innerText(".comparacao"), /539\s+0/);
+  await botao("Ampliar setor");
+  assert.equal((await amostra()).length, 1);
+  const inclinada = await p.getAttribute("#mcPlot .massa-inclinada", "d");
   await p.locator("#tilt").fill("0");
   assert.equal(await valor("exactMetric"), await valor("inclinedMetric"));
+  assert.notEqual(await p.getAttribute("#mcPlot .massa-inclinada", "d"), inclinada);
+  await botao("Mostrar todos");
   await abrirAba("diario");
   await p.goBack();
   await conferirPainel("laboratorio-monte-carlo");
@@ -158,7 +239,7 @@ async function conferir(url, width, js) {
   assert.equal(await p.inputValue("textarea"), ficha);
   await verificarLargura();
   await p.emulateMedia({ media: "print" });
-  assert.equal(await p.locator(visiveis).count(), paineis.length);
+  assert.deepEqual(await p.locator(visiveis).evaluateAll(els => els.map(el => el.id).sort()), [...impressos].sort());
   assert(!await p.isVisible(".topbar") && await p.isVisible(".rede"));
   assert(!await p.isVisible("#threshold"));
   if (width > 500) assert((await p.pdf({ format: "A4" })).length > 50000);
@@ -167,7 +248,7 @@ async function conferir(url, width, js) {
   assert.equal(new URL(p.url()).hash, "#diario");
   for (let i = 0; i < 2; i++) {
     await abrirAba("experimentos");
-    await p.locator(".execucao a.primary").nth(1).click();
+    await p.locator("#execucao-setor-12 a.primary").click();
     await p.waitForURL(/k=12.*#laboratorio-monte-carlo/);
     await conferirPainel("laboratorio-monte-carlo");
     assert.deepEqual(lerCenario(p.url()), { ...PADRAO, k: 12 });
@@ -178,7 +259,7 @@ async function conferir(url, width, js) {
   assert.equal(await valor("exactMetric"), "0,006895%");
   await botao("Fixar para comparar");
   await abrirAba("experimentos");
-  await p.locator(".execucao a.primary").first().click();
+  await p.locator("#execucao-setor-8 a.primary").click();
   await conferirPainel("laboratorio-monte-carlo");
   assert.equal(await valor("exactMetric"), "11,174%");
   assert.match(await p.innerText(".comparacao"), /0\s+539/);

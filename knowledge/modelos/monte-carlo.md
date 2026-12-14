@@ -1,5 +1,7 @@
 ---
 id: monte-carlo
+intuicao: Sorteamos caminhos e contamos quantos terminam no setor. Se o setor for muito raro, mesmo uma amostra grande pode passar inteira sem um único acerto.
+implementacao: [core/modelo.ts, core/registro.ts, tests/modelo.test.ts, tests/registro.test.ts]
 tipo: modelo
 titulo: Monte Carlo
 resumo: Frequência de referência e estimativa por reponderação.

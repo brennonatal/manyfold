@@ -7,6 +7,10 @@ status: adotada no simulador
 relacoes: [setor-binomial, monte-carlo, intencao-externa]
 capitulo: diario
 ordem: 1
+historico:
+  - data: "2026-12-11"
+    titulo: Amostra fixa na comparação de cenários
+    resumo: Mudar o limiar agora reclassifica as trajetórias já sorteadas. Isso permite isolar o efeito de mudar o setor.
 ---
 
 ### 11 de dezembro de 2026 · Uma amostra de referência

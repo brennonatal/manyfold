@@ -1,20 +1,35 @@
 ---
-import { lerRegistro, urlCenario } from "../../core/registro.ts";
+import { registros } from "./caderno";
+import { urlCenario } from "../../core/registro.ts";
 import type { Parametros } from "../../core/modelo";
 import { percentual, numero } from "./labs/formatos";
 
-const arquivos = import.meta.glob<string>("../../knowledge/experimentos/execucoes/*.json",
-  { query: "?raw", import: "default", eager: true });
-const registros = Object.keys(arquivos).sort((a, b) => a.localeCompare(b, "pt-BR", { numeric: true }))
-  .map(nome => lerRegistro(arquivos[nome]));
 function link(parametros: Parametros) {
   const url = new URL(urlCenario(Astro.url.href, parametros));
   return url.search + url.hash;
 }
-if (!registros.length) throw Error("Nenhuma execução registrada");
 ---
-{registros.map(({parametros, resultados, codigo, origem, algoritmo, versao}) => (
-  <article class="execucao">
+
+<div class="quadro-execucoes">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Setor</th><th>r</th><th>λ</th><th>N</th><th>Semente</th><th>Referência exata</th><th>Monte Carlo</th><th>Inclinada exata</th></tr></thead>
+      <tbody>
+        {registros.map(({ id, parametros: p, resultados: res }) => (
+          <tr>
+            <td><a href={"#" + id}>S<sub>{p.T}</sub> ≥ {p.k}</a></td>
+            <td>{percentual(p.r,0)}</td><td>{numero(p.lambda,2)}</td>
+            <td>{numero(p.N,0)}</td><td>{p.semente}</td>
+            <td>{percentual(res.p)}</td><td>{percentual(res.frequencia,2)}</td><td>{percentual(res.q)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="mini-note">A referência e a frequência simulada descrevem o mesmo evento. O valor de λ impõe a inclinação. Os dados são sintéticos.</p>
+</div>
+{registros.map(({id, parametros, resultados, codigo, origem, algoritmo, versao}) => (
+  <article id={id} class="execucao">
     <div class="lab-header">
       <div>
         <span class="tag">{origem}</span>

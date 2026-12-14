@@ -1,0 +1,68 @@
+---
+import { getCollection } from "astro:content";
+import { fontes } from "./caderno";
+import Icone from "./Icone.astro";
+
+// As referências e os capítulos que as citam vêm do mesmo texto do Caderno.
+const $ = await fontes();
+const notas = await getCollection("notas");
+const itens = $(".ref").toArray().map(elemento => {
+  const ref = $(elemento).clone();
+  const id = ref.attr("id")!;
+  const tipo = ref.attr("data-tipo") ?? "Outra";
+  const link = ref.find('a[href^="https://"]').first();
+  const url = link.attr("href");
+  link.remove();
+  const citacao = ref.html()!.replace(/^\s*(<p>)?\[\d+\]\s*/, "$1");
+  const contextos = notas.filter(nota => nota.rendered?.html.includes(`href="#${id}"`));
+  return { id, tipo, url, citacao, contextos };
+});
+const tipos = [...new Set(itens.map(item => item.tipo))].sort();
+---
+
+<section id="biblioteca" data-area="biblioteca" class="chapter anexo" aria-labelledby="titulo-biblioteca">
+  <h2 class="chapter-title" id="titulo-biblioteca">Biblioteca</h2>
+  <div class="leitura-fontes">
+    <Icone nome="fonte" />
+    <p>Os estudos citados ainda não demonstram de forma robusta a hipótese de intenção externa.</p>
+    <a href="#evidencias">Entender os limites <Icone nome="seta" /></a>
+  </div>
+
+  <div class="filtros-fontes">
+    <div class="interativo" role="search" aria-label="Filtrar a biblioteca">
+      <label>
+        <Icone nome="busca" />
+        <input type="search" id="busca-fontes" aria-label="Buscar na biblioteca"
+          placeholder="Autor, título ou assunto" />
+      </label>
+      <select id="tipo-fonte" aria-label="Tipo de fonte">
+        <option value="">Todos os tipos</option>
+        {tipos.map(tipo => <option>{tipo}</option>)}
+      </select>
+    </div>
+    <output id="total-fontes" for="busca-fontes tipo-fonte">{itens.length} fontes</output>
+  </div>
+
+  <ol class="lista-fontes">
+    {itens.map(({ id, tipo, url, citacao, contextos }) => (
+      <li class="fonte" data-tipo={tipo}>
+        <a class="indice-fonte" href={"#" + id} aria-label={"Referência " + id.slice(4) + " no caderno"}>
+          <span>[{id.slice(4)}]</span> {tipo}
+        </a>
+        <div>
+          <Fragment set:html={citacao} />
+          {contextos.length > 0 && (
+            <div class="contextos-fonte">
+              <span>Citada em</span>
+              {contextos.map(({ data }) => <a href={"#" + data.id}>{data.titulo}</a>)}
+            </div>
+          )}
+        </div>
+        {url && <a class="original-fonte" href={url} target="_blank" rel="noopener noreferrer">
+          Ver fonte <Icone nome="externo" />
+        </a>}
+      </li>
+    ))}
+  </ol>
+  <button id="limpar-fontes" type="button" hidden>Limpar filtros</button>
+</section>
