@@ -4,7 +4,21 @@ tipo: conceito
 titulo: Espaço das variantes
 resumo: O que é formalizável e o que ainda precisa de evidência.
 status: proposta
-relacoes: [perguntas, programa]
+intuicao: Um mesmo ponto de partida admite muitos caminhos. Podemos agrupar os que atingem um alvo e calcular o peso do grupo sob regras explícitas.
+esquema:
+  - passo: Caminhos possíveis
+    detalhe: Imagine doze passos em que é possível subir ou ficar no mesmo estado.
+  - passo: Setor escolhido
+    detalhe: Escolha antes do sorteio quais estados finais interessam.
+  - passo: Probabilidade
+    detalhe: Some as probabilidades de todos os caminhos que terminam nesses estados.
+relacoes:
+  - alvo: perguntas
+    tipo: motiva
+    motivo: A ideia de variantes levanta perguntas de representação, medida e causalidade.
+  - alvo: programa
+    tipo: motiva
+    motivo: As afirmações da proposta exigem critérios de avanço e limites de interpretação.
 capitulo: resumo
 ordem: 1
 ---

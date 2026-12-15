@@ -13,6 +13,9 @@ function indexar() {
   for (const aba of document.querySelectorAll<HTMLAnchorElement>(".areas a, #laboratorio-medida .modelos a")) {
     incluir(aba.hash.slice(1), aba.textContent!, aba.closest(".areas") ? "Área" : "Laboratório");
   }
+  incluir("contribuicoes", "Contribuições", "Linha do tempo", "agentes revisão autoria " + document.querySelector("#contribuicoes")!.textContent);
+  incluir("versoes", "Comparar versões", "Linha do tempo", "diferenças mudanças histórico");
+  incluir("alternativas", "Comparar hipóteses", "Conhecimento", "intenção externa H₀ H₁ H₂ efeito residual comportamento");
   for (const item of document.querySelectorAll<HTMLElement>("[data-nota-titulo]")) {
     const corpo = item.cloneNode(true) as HTMLElement;
     corpo.querySelectorAll(".contexto-links, .katex-html, .ref, .abrir-modelo").forEach(no => no.remove());

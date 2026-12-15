@@ -1,10 +1,31 @@
 ---
 id: setor-binomial
 tipo: experimento
+implementacao: [core/series.ts, tests/series.test.ts]
 titulo: Trajetórias e setores
 resumo: Duas leituras da mesma amostra, inclusive um evento raro.
 status: simulação sintética
-relacoes: [trajetorias, setores, monte-carlo, mudanca-de-medida]
+intuicao: Na mesma sequência de doze passos, exigir doze subidas é mais restritivo que exigir oito. Mesmo um evento possível pode não aparecer nas trajetórias sorteadas.
+esquema:
+  - passo: 12 passos
+    detalhe: A cada passo, a chance de subir é 45%. O estado final conta as subidas.
+  - passo: Contar subidas
+    detalhe: Compare pelo menos oito subidas com a exigência de subir em todos os passos.
+  - passo: Comparar setores
+    detalhe: Na mesma amostra, são 539 e zero acertos. O segundo setor ainda tem probabilidade positiva.
+relacoes:
+  - alvo: trajetorias
+    tipo: aplica
+    motivo: Cada caminho tem doze passos na amostra de referência.
+  - alvo: setores
+    tipo: aplica
+    motivo: O limiar no estado final determina quais caminhos contam como acertos.
+  - alvo: monte-carlo
+    tipo: aplica
+    motivo: A proporção de acertos é confrontada com a cauda binomial exata.
+  - alvo: mudanca-de-medida
+    tipo: aplica
+    motivo: A probabilidade inclinada usa a cauda exata, inclusive quando a frequência medida é zero.
 capitulo: experimentos
 ordem: 1
 historico:

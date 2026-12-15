@@ -1,17 +1,38 @@
 ---
 import { tipos, type Caderno } from "./caderno";
 import Icone from "./Icone.astro";
+import { rotulos } from "./relacoes";
 interface Props { nota: Caderno["mapa"][number]; mapa: Caderno["mapa"]; laboratorio?: string }
-const {nota, mapa, laboratorio} = Astro.props;
-const conexoes = mapa.filter(n => nota.relacoes.includes(n.id) || n.relacoes.includes(nota.id));
+const { nota, mapa, laboratorio } = Astro.props;
+const ligacoes = mapa.flatMap(n => {
+  const ida = nota.relacoes.find(r => r.alvo === n.id);
+  const volta = n.relacoes.find(r => r.alvo === nota.id);
+  const verbo = ida ? rotulos[ida.tipo].direta : volta && rotulos[volta.tipo].inversa;
+  return verbo ? [{ id: n.id, titulo: n.titulo, verbo }] : [];
+});
 ---
 <details class="contexto">
   <summary>{tipos[nota.tipo]} · {nota.status} <span>Ver contexto</span></summary>
   <p>{nota.intuicao ?? nota.resumo}</p>
+  {nota.esquema && <div class="esquema" aria-label="Leitura em três etapas">
+    {nota.esquema.map(({passo, detalhe}, i) => (
+      <Fragment>
+        {i > 0 && <Icone nome="seta" tamanho={16} />}
+        <details>
+          <summary><small>0{i + 1}</small><span>{passo}</span></summary>
+          <p>{detalhe}</p>
+        </details>
+      </Fragment>
+    ))}
+  </div>}
   <div class="contexto-links">
-    <a href="#atlas" data-atlas={nota.id}><Icone nome="atlas" tamanho={15} /> Ver no Atlas</a>
+    <a href="#atlas" data-atlas={nota.id}><Icone nome="atlas" tamanho={15}/> Ver no Atlas</a>
     {laboratorio && <a href={"#" + laboratorio}><Icone nome="lab" tamanho={15} /> Abrir laboratório</a>}
-    {conexoes.map(n => <a href={"#" + n.id}>{n.titulo}</a>)}
+    {nota.id === "intencao-externa" && <a href="#alternativas">Comparar hipóteses</a>}
+    <a class="interativo" href="#versoes" data-versao={nota.id}><Icone nome="tempo" tamanho={15}/> Comparar versões</a>
+  </div>
+  <div class="contexto-relacoes">
+    {ligacoes.map(l => <a href={"#" + l.id}><small>{l.verbo}</small>{l.titulo}</a>)}
   </div>
   {nota.implementacao?.map(caminho => (
     <button class="interativo" data-codigo={caminho}><Icone nome="codigo" tamanho={15}/>{caminho}</button>

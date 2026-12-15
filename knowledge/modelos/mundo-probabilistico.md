@@ -5,7 +5,20 @@ titulo: Modelo de mundo
 resumo: Componentes e fluxo do modelo probabilístico proposto.
 status: proposta
 intuicao: Dado um ponto de partida e um conjunto de regras, o modelo gera caminhos possíveis. Para aplicá-lo a um caso real, será preciso comparar suas previsões com observações independentes.
-relacoes: [medida-de-referencia, prototipo]
+esquema:
+  - passo: Regras e política
+    detalhe: Defina que ações estão disponíveis e como cada uma afeta o estado seguinte.
+  - passo: Gerar trajetórias
+    detalhe: Use a dinâmica de referência para simular percursos a partir do estado inicial.
+  - passo: Avaliar previsões
+    detalhe: No protótipo, compare a estimativa com a solução exata. Dados reais exigiriam validação independente.
+relacoes:
+  - alvo: medida-de-referencia
+    tipo: depende
+    motivo: O gerador precisa de uma dinâmica e de uma política para produzir os caminhos de referência.
+  - alvo: prototipo
+    tipo: motiva
+    motivo: Um modelo discreto com probabilidades conhecidas permite verificar o fluxo de cálculo.
 capitulo: arquitetura
 ordem: 1
 ---

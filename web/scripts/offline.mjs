@@ -10,7 +10,9 @@ const $ = load(html);
 const script = $('script[type="module"][src]');
 if (script.length !== 1) throw Error("O caderno deve ter uma entrada de navegador");
 const pacote = await rolldown({ input: "dist" + script.attr("src") });
-await pacote.write({ format: "iife", file: "dist/caderno.js", minify: true });
+// Preserve a semântica dos módulos. Sem modo estrito, funções declaradas em
+// blocos podem sobrescrever variáveis do Svelte ao minificar o script clássico.
+await pacote.write({ format: "iife", banner: '"use strict";', file: "dist/caderno.js", minify: true });
 await pacote.close();
 
 for (const link of $('link[rel="stylesheet"]')) {

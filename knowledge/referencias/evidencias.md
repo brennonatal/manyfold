@@ -4,7 +4,21 @@ tipo: referencia
 titulo: Evidências anteriores
 resumo: Meta-análise, estudo de 2018 e limites dos achados.
 status: evidência empírica da literatura
-relacoes: [bibliografia, intencao-externa]
+intuicao: Um resultado agregado pequeno e estudos com conclusões diferentes exigem atenção aos vieses. Aqui separamos os achados publicados das simulações do projeto.
+esquema:
+  - passo: Estudos publicados
+    detalhe: Consulte as fontes 7 e 8 na Biblioteca.
+  - passo: Comparar achados
+    detalhe: A meta-análise encontrou um efeito pequeno e heterogêneo. O estudo de 2018 favoreceu a hipótese nula.
+  - passo: Examinar limites
+    detalhe: Viés de publicação e diferenças entre estudos limitam a interpretação do efeito agregado.
+relacoes:
+  - alvo: bibliografia
+    tipo: cita
+    motivo: A síntese recorre à meta-análise e ao estudo de 2018 identificados nas referências.
+  - alvo: intencao-externa
+    tipo: delimita
+    motivo: A heterogeneidade dos achados e o resultado favorável à hipótese nula limitam o que se pode concluir sobre intenção externa.
 capitulo: experimento
 ordem: 2
 ---

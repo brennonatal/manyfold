@@ -1,14 +1,138 @@
 ---
 import { registros } from "./caderno";
 import { urlCenario } from "../../core/registro.ts";
+import { acertosNaReferencia, seriesComparaveis } from "../../core/series";
 import type { Parametros } from "../../core/modelo";
-import { percentual, numero } from "./labs/formatos";
+import { erroAbsoluto, percentual, numero } from "./labs/formatos";
+import Icone from "./Icone.astro";
 
 function link(parametros: Parametros) {
   const url = new URL(urlCenario(Astro.url.href, parametros));
   return url.search + url.hash;
 }
+
+const eixos = {
+  T: "Horizonte T", r: "Taxa r", k: "Limiar k", lambda: "Inclinação λ",
+  N: "Trajetórias N", semente: "Semente",
+};
+type Eixo = keyof Parametros;
+function rotulo(p: Parametros, eixo: Eixo) {
+  const nome = eixo === "lambda" ? "λ" : eixo;
+  const valor = eixo === "r" ? percentual(p.r, 0) : eixo === "lambda" ? numero(p.lambda, 2)
+    : eixo === "N" ? numero(p.N, 0) : p[eixo];
+  return nome + " = " + valor;
+}
+
+const series = seriesComparaveis(registros).map(({ eixo, itens }) => {
+  const fixos = (Object.keys(eixos) as Eixo[]).filter(c => c !== eixo)
+    .map(c => rotulo(itens[0].parametros, c).replace(" = ", "=")).join(" · ");
+  const valores = itens.flatMap(({ resultados: r }) => [r.p, r.frequencia, r.q]);
+  // O zero tem uma posição separada. Os demais pontos compartilham
+  // os mesmos limites, inclusive quando um registro recebe destaque.
+  const decadas = Math.max(1, Math.ceil(-Math.log10(Math.min(...valores.filter(v => v > 0)))));
+  const passo = Math.ceil(decadas / 5);
+  const divisoes = Math.ceil(decadas / passo);
+  const amplitude = divisoes * passo;
+  const log = Array.from({ length: divisoes + 1 }, (_, i) => {
+    const expoente = 2 - amplitude + i * passo;
+    return (expoente < -4 ? "1e" + expoente : numero(10 ** expoente, Math.max(0, -expoente))) + "%";
+  });
+  const maximo = Math.ceil(Math.max(...valores) * 20) / 20;
+  const linear = Array.from({ length: 6 }, (_, i) => percentual(i * maximo / 5, 0));
+  const pontos = itens.map(({ id, parametros, resultados: r }) => ({
+    id, nome: rotulo(parametros, eixo), acertos: r.acertos, erro: erroAbsoluto(r.p, r.frequencia),
+    ...acertosNaReferencia(r.p, parametros.N),
+    medidas: [
+      { nome: "Referência", valor: r.p, classe: "referencia" },
+      { nome: "Monte Carlo", valor: r.frequencia, classe: "frequencia" },
+      { nome: "Inclinada", valor: r.q, classe: "inclinada" },
+    ].map(medida => ({
+      ...medida, linear: medida.valor / maximo,
+      log: medida.valor > 0 ? 1 + Math.log10(medida.valor) / amplitude : 0,
+    })),
+  }));
+  return { eixo, fixos, log, linear, pontos };
+});
 ---
+
+<section id="series-execucoes" data-escala="log" aria-labelledby="titulo-series">
+  <header>
+    <h3 id="titulo-series">Comparar execuções</h3>
+    <div class="interativo">
+      {series.length > 1 && (
+        <select id="grupo-execucoes" aria-label="Série de execuções">
+          {series.map(({ eixo, fixos }, i) => (
+            <option value={i}>{i + 1} · {eixos[eixo]} · {fixos}</option>
+          ))}
+        </select>
+      )}
+      <label><span>Escala</span>
+        <select id="escala-execucoes" aria-label="Escala de probabilidade">
+          <option value="log">Logarítmica</option>
+          <option value="linear">Linear</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  {series.map(({ eixo, fixos, log, linear, pontos }) => (
+    <figure class="serie-execucoes">
+      <figcaption>
+        <div><strong>{eixos[eixo]}</strong> <span>{fixos}</span></div>
+        {pontos.length > 1 && (
+          <select class="filtro-execucoes interativo" aria-label="Filtrar o gráfico por registro">
+            <option value="">Todos os pontos</option>
+            {pontos.map(p => <option value={p.id}>{p.nome}</option>)}
+          </select>
+        )}
+      </figcaption>
+      <div class="medida-serie escala-serie" aria-hidden="true">
+        <span>Prob<span>abilidade</span></span>
+        <div class="trilho-serie">
+          <div class="marcas-log">
+            <span>0</span>
+            {log.map((t, i) => <span style={`left:${100 * i / (log.length - 1)}%`}>{t}</span>)}
+          </div>
+          <div class="marcas-lineares">
+            {linear.map((t, i) => <span style={`left:${100 * i / (linear.length - 1)}%`}>{t}</span>)}
+          </div>
+        </div>
+      </div>
+      {pontos.map(p => (
+        <div class="ponto-serie" data-registro={p.id}>
+          <div class="titulo-ponto">
+            <a href={"#" + p.id}>{p.nome} <Icone nome="avancar" tamanho={14} /></a>
+            <span>{numero(p.acertos, 0)} {p.acertos === 1 ? "acerto" : "acertos"}</span>
+            <span>Erro <span>absoluto</span> {p.erro} p.p.</span>
+          </div>
+          {p.medidas.map(m => (
+            <div class={"medida-serie " + m.classe}>
+              <span>{m.nome}</span>
+              <div class="trilho-serie" aria-hidden="true">
+                <i class:list={{ zero: m.valor === 0 }}
+                  style={`--log:${100 * m.log}%;--linear:${100 * m.linear}%`}></i>
+              </div>
+              <b>{percentual(m.valor, m.classe === "frequencia" ? 2 : 3)}</b>
+            </div>
+          ))}
+          {p.acertos === 0 && (
+            <p class="sem-acertos">
+              Com trajetórias independentes, o número esperado de acertos sob a referência é{" "}
+              <strong>{p.media < 0.001 ? p.media.toExponential(2).replace(".", ",") : numero(p.media, 3)}</strong>.
+              A chance de zero acertos é <strong>{percentual(p.nenhum)}</strong>.
+            </p>
+          )}
+        </div>
+      ))}
+      <p class="leitura-serie">
+        {pontos.length > 1 && (eixo === "k" || eixo === "lambda")
+          ? "Mesma amostra em todos os pontos. Medir a dispersão entre sementes exige outras amostras. "
+          : "Cada ponto corresponde a uma execução registrada. "}
+        <span class="nota-log">Na escala logarítmica, o zero fica separado.</span>
+        <a href="#monte-carlo">Método de Monte Carlo</a>
+      </p>
+    </figure>
+  ))}
+</section>
 
 <div class="quadro-execucoes">
   <div class="table-wrap">

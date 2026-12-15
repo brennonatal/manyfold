@@ -1,0 +1,38 @@
+---
+const alternativas = [
+  { id: "H₀", nome: "Dinâmica convencional", etapas: ["Estado e política", "Transições conhecidas", "Resultado de referência"],
+    previsao: "A referência calibrada explica o resultado. Sob controle, λ = 0.",
+    limite: "Um resultado impreciso não permite descartar efeitos pequenos." },
+  { id: "H₁", nome: "Efeito residual", etapas: ["Instrução de intenção", "Desvio hipotético", "Resultado sob controle"],
+    previsao: "Mesmo com os canais conhecidos isolados, as condições diferem de forma reproduzível.",
+    limite: "Um desvio também pode surgir de erros de calibração, seleção de dados ou interferência." },
+  { id: "H₂", nome: "Efeito comportamental", etapas: ["Intenção", "Mudança nas ações", "Resultado das ações"],
+    previsao: "A política de decisão muda. As mesmas leis de transição podem produzir resultados diferentes.",
+    limite: "É compatível com H₀. Uma mudança de comportamento por si só não demonstra H₁." },
+];
+---
+<section id="alternativas" aria-labelledby="titulo-alternativas" class="guia-hipoteses">
+  <div class="linha-titulo">
+    <h3 id="titulo-alternativas">O que pode mudar um resultado?</h3>
+    <span class="tag">Sem validação empírica</span>
+  </div>
+  <div class="opcoes-hipoteses interativo">
+    {alternativas.map(a => <button type="button" data-hipotese={a.id} aria-pressed="false">{a.id} · {a.nome}</button>)}
+    <button type="button" data-hipotese="" aria-pressed="true">Comparar todas</button>
+  </div>
+  <div class="canais">
+    {alternativas.map(a => (
+      <article data-canal={a.id}>
+        <h4><span>{a.id}</span>{a.nome}</h4>
+        <ol>{a.etapas.map(etapa => <li>{etapa}</li>)}</ol>
+        <p>{a.previsao}</p>
+        <p>{a.limite}</p>
+      </article>
+    ))}
+  </div>
+  <div class="contexto-links">
+    <a href="#protocolo">Como distinguir os efeitos</a>
+    <a href="#evidencias">O que a literatura indica</a>
+    <a href="#mudanca-de-medida">Como λ entra no modelo</a>
+  </div>
+</section>

@@ -6,8 +6,12 @@ import "../../css/labs.css";
 import "../../css/painel.css";
 import "../../css/biblioteca.css";
 import "../../css/atlas.css";
+import "../../css/experimentos.css";
+import "../../css/pesquisa.css";
 import "../../css/print.css";
+import Hipoteses from "../Hipoteses.astro";
 import Moldura from "../Moldura.astro";
+import Evolucao from "../Evolucao.astro";
 import Historico from "../Historico.astro";
 import Contexto from "../Contexto.astro";
 import Biblioteca from "../Biblioteca.astro";
@@ -99,6 +103,7 @@ const modelos = [
                 {secao(id).map(nota => (
                   <div id={nota.id} data-nota-titulo={nota.titulo} data-nota-tipo={tipos[nota.tipo]}>
                     <Contexto nota={nota} mapa={mapa} laboratorio={modelos.find(m => m.unidade === nota.id)?.id} />
+                    {nota.id === "intencao-externa" && <Hipoteses />}
                     <nota.Content />
                     {modelos.filter(modelo => modelo.unidade === nota.id).map(({id, nome}) => (
                       <a class="abrir-modelo" href={"#" + id}>Explorar no laboratório · {nome} →</a>
@@ -147,6 +152,7 @@ const modelos = [
         <section class="chapter anexo" id="diario" data-area="diario" aria-labelledby="titulo-diario">
           <h2 class="chapter-title" id="titulo-diario">Linha do tempo</h2>
           <Historico marcos={historico} />
+          <Evolucao caderno={caderno} />
           <h2 class="chapter-title diario-titulo">Diário de pesquisa</h2>
           {secao("diario").map(nota => (
             <div id={nota.id} data-nota-titulo={nota.titulo} data-nota-tipo={tipos[nota.tipo]}>
@@ -162,8 +168,10 @@ const modelos = [
       import "../navegacao";
       import "../atlas";
       import "../biblioteca";
+      import "../experimentos";
       import "../busca";
       import "../visitas";
+      import "../versoes";
       import { hydrate } from "svelte";
       import Medida from "../labs/Medida.svelte";
       import Trajetorias from "../labs/Trajetorias.svelte";

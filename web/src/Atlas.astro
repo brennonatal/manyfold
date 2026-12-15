@@ -1,10 +1,10 @@
 ---
-import { tipos } from "./caderno";
-import type { CollectionEntry } from "astro:content";
+import { tipos, type Caderno } from "./caderno";
+import { rotulos } from "./relacoes";
 import Icone from "./Icone.astro";
 
 interface Props {
-  mapa: CollectionEntry<"notas">["data"][];
+  mapa: Caderno["mapa"];
   modelos: { unidade: string; id: string }[];
 }
 const { mapa, modelos } = Astro.props;
@@ -13,7 +13,7 @@ const laboratorio = new Map(modelos.map(modelo => [modelo.unidade, modelo.id]));
 ---
 <section class="chapter anexo" id="atlas" data-area="atlas" aria-labelledby="titulo-atlas">
   <h2 class="chapter-title" id="titulo-atlas">Atlas</h2>
-  <p class="interativo">Escolha um assunto para explorar suas conexões.</p>
+  <p>Leia as relações a partir do assunto em foco. Uma ligação por si só não valida uma hipótese.</p>
   <div class="atlas-layout">
     <div class="atlas-indice interativo">
       <label>
@@ -36,14 +36,14 @@ const laboratorio = new Map(modelos.map(modelo => [modelo.unidade, modelo.id]));
 
     <div class="mapa">
       <div class="atlas-guia interativo">
-        <span>Mapa de relações</span>
-        <span id="atlas-contagem"></span>
+        <select id="atlas-relacao" aria-label="Tipo de relação"></select>
+        <span id="atlas-contagem" role="status"></span>
       </div>
       <div class="atlas-grafo">
         <div class="atlas-ramo atlas-entrada interativo"></div>
         <div id="atlas-foco" aria-live="polite">
           {mapa.map(({id, titulo, tipo, resumo, status, relacoes}) => (
-            <article data-assunto={id} data-tipo={tipo} data-relacoes={relacoes.join(" ")}>
+            <article data-assunto={id} data-tipo={tipo}>
               <span class="atlas-classe">{tipos[tipo]}</span>
               <h3 tabindex="-1">{titulo}</h3>
               <span class="atlas-status">{status}</span>
@@ -52,19 +52,46 @@ const laboratorio = new Map(modelos.map(modelo => [modelo.unidade, modelo.id]));
                 <a href={"#" + id}>Abrir texto →</a>
                 {laboratorio.has(id) && <a href={"#" + laboratorio.get(id)}>Laboratório ↗</a>}
               </div>
-              {relacoes.length > 0 && (
-                <div class="atlas-relacoes">→ {relacoes.map(rel => porId.get(rel)?.titulo).join(" · ")}</div>
-              )}
+              <div class="atlas-relacoes">
+                {relacoes.map(({ alvo, tipo, motivo }) => (
+                  <div data-alvo={alvo} data-relacao={tipo} data-inversa={rotulos[tipo].inversa}>
+                    <em>{rotulos[tipo].direta}</em> <strong>{porId.get(alvo)!.titulo}</strong>
+                    <span>{motivo}</span>
+                  </div>
+                ))}
+              </div>
             </article>
           ))}
         </div>
         <div class="atlas-ramo atlas-saida interativo"></div>
       </div>
       <div class="atlas-legenda interativo">
+        <span><i aria-hidden="true">i</i> Ver motivo</span>
         <span class="atlas-mobile"><b>←</b> Entrada</span>
         <span><b>→</b> <span class="atlas-desktop">Aponta para</span><span class="atlas-mobile">Saída</span></span>
         <span><b>↔</b> Recíproca</span>
       </div>
     </div>
   </div>
+  <template id="atlas-no">
+    <div class="atlas-no">
+      <button type="button" data-vizinho>
+        <span class="atlas-classe"></span>
+        <span class="atlas-verbo"></span>
+        <strong></strong>
+        <b aria-hidden="true"></b>
+      </button>
+      <button type="button" data-motivo aria-haspopup="dialog" aria-controls="atlas-motivos">
+        <i aria-hidden="true">i</i>
+      </button>
+    </div>
+  </template>
+  <dialog id="atlas-motivos" class="interativo" aria-labelledby="titulo-motivos">
+    <div class="campo-busca">
+      <Icone nome="atlas" />
+      <strong id="titulo-motivos">Por que estes assuntos se relacionam?</strong>
+      <form method="dialog"><button aria-label="Fechar motivos"><Icone nome="fechar" /></button></form>
+    </div>
+    <div class="atlas-justificativas"></div>
+  </dialog>
 </section>

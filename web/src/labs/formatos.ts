@@ -43,3 +43,10 @@ export function ficha({ codigo, versao, origem, algoritmo, parametros, resultado
 export const esquerda = 48, direita = 622, topo = 14, base = 224;
 export const largura = direita - esquerda;
 export const y = (valor: number, maximo = 1) => topo + (base - topo) * (1 - valor / maximo);
+
+export function tetoGrafico(pico: number) {
+  if (pico === 0) return 1;
+  const unidade = 10 ** Math.floor(Math.log10(pico));
+  const passo = [1, 2, 3, 4, 6, 8].find(n => n * unidade >= pico) ?? 10;
+  return Math.min(1, passo * unidade);
+}

@@ -13,12 +13,12 @@ Para ler diretamente no checkout, abra o [mapa de assuntos](knowledge/INDEX.md),
 | Área | Como usar |
 | --- | --- |
 | [Visão geral](http://127.0.0.1:4321/) | Confira a fase, os marcos recentes, o gráfico de uma execução, as perguntas em aberto e o próximo passo. Passe o mouse ou use Tab nas barras para ver as contagens. |
-| [Conhecimento](http://127.0.0.1:4321/#top) | Leia o caderno. Abra **Ver contexto** em cada assunto para localizar conexões, explicações, código e testes disponíveis. |
-| [Atlas](http://127.0.0.1:4321/#atlas) | Escolha um assunto, filtre por tipo e percorra os vizinhos. As setas indicam quais notas se referem entre si. O sentido da seta não implica causalidade nem comprovação. |
-| [Laboratório](http://127.0.0.1:4321/#laboratorio-monte-carlo) | Varie os parâmetros, fixe um cenário para comparar e inspecione a distribuição e os eventos raros. |
-| [Experimentos](http://127.0.0.1:4321/#experimentos) | Compare as execuções selecionadas, confira o método e abra cada cenário no laboratório. |
+| [Conhecimento](http://127.0.0.1:4321/#top) | Leia o caderno. Abra **Ver contexto** para percorrer o esquema em três etapas e consultar as conexões, a implementação e os testes disponíveis. Em [Hipóteses](http://127.0.0.1:4321/#alternativas), compare as previsões de H₀, H₁ e H₂ e seus limites. |
+| [Atlas](http://127.0.0.1:4321/#atlas) | Filtre por assunto ou relação. Leia cada verbo a partir da nota central. Use o botão **i** para consultar a justificativa e a nota de origem, inclusive nas ligações recíprocas. O sentido da seta não implica causalidade nem comprovação. |
+| [Laboratório](http://127.0.0.1:4321/#laboratorio-monte-carlo) | Fixe vários cenários, aplique ou remova cada um e explore a sensibilidade ao limiar k e à inclinação λ. |
+| [Experimentos](http://127.0.0.1:4321/#experimentos) | Compare séries com um parâmetro variável nas escalas linear e logarítmica. Confira a incerteza e reproduza cada execução no laboratório. |
 | [Biblioteca](http://127.0.0.1:4321/#biblioteca) | Filtre por autor, título ou tipo de fonte e siga os links para os trechos que a citam. |
-| [Linha do tempo](http://127.0.0.1:4321/#diario) | Consulte os marcos documentados e o Diário de pesquisa. Cada marco remete ao assunto correspondente. |
+| [Linha do tempo](http://127.0.0.1:4321/#diario) | Percorra os marcos e o diário. Filtre as [contribuições](http://127.0.0.1:4321/#contribuicoes) por agente e [compare versões de uma nota](http://127.0.0.1:4321/#versoes). |
 
 **Busca global.** Use ⌘ K ou Ctrl K, digite com ou sem acentos e use as setas, Enter e Esc.
 
@@ -61,9 +61,10 @@ A suíte testa celular e desktop com e sem JavaScript, tanto no disco quanto em 
 ## Reproduzir a primeira investigação
 
 1. Abra [Mudança de medida](http://127.0.0.1:4321/#laboratorio-medida). Com p = 10%, passe de λ = 0,8 para λ = 0. O resultado volta de 19,8% a 10%.
-2. Em [Trajetórias e setores](http://127.0.0.1:4321/#laboratorio-monte-carlo), alterne entre a rede e a distribuição final. A espessura representa a massa de referência que atravessa cada conexão. **Fixar para comparar** guarda o cenário atual em memória.
+2. Em [Trajetórias e setores](http://127.0.0.1:4321/#laboratorio-monte-carlo), alterne entre a rede e a distribuição final. A espessura representa a massa de referência que atravessa cada conexão. **Fixar para comparar** guarda o cenário atual em memória. Depois de mudar os parâmetros, clique em **Adicionar cenário**. As diferenças usam a primeira coluna fixa como referência. Ao remover essa coluna, a seguinte assume seu lugar. Recarregar a página encerra a comparação.
 3. Mova k de 8 para 12. A amostra é a mesma. **Ampliar setor** adapta a escala do eixo vertical aos estados selecionados, preservando a probabilidade original de cada um. Em **Distribuição final**, os traços mostram a distribuição inclinada por λ a partir da referência exata. A simulação e a referência permanecem fixas ao mudar λ. **Nova amostra** avança a semente.
-4. Em **Para o agente**, copie a ficha Markdown. **Copiar link** gera uma URL para aquele estado. **Exportar JSON** salva um registro versionado. **Abrir JSON** confere versão, origem, algoritmo e parâmetros, repete a execução e verifica os resultados antes de aplicar o cenário.
+4. Em **Sensibilidade**, escolha k ou λ e selecione um ponto com o mouse, toque ou setas do teclado. A tabela acompanha a seleção. A mesma amostra é usada em todos os pontos.
+5. Em **Para o agente**, copie a ficha Markdown. **Copiar link** gera uma URL para aquele estado. **Exportar JSON** salva um registro versionado. **Abrir JSON** confere versão, origem, algoritmo e parâmetros, repete a execução e verifica os resultados antes de aplicar o cenário.
 
 Com T = 12, r = 0,45, N = 5.000, Mulberry32, semente 2026 e λ = 0,8, os [registros](knowledge/experimentos/execucoes/) reproduzem os seguintes valores.
 
@@ -73,6 +74,8 @@ Com T = 12, r = 0,45, N = 5.000, Mulberry32, semente 2026 e λ = 0,8, os [regist
 | S₁₂ ≥ 12 | 0,006895% | 0 | 0,00% | 0,015344% |
 
 [Experimentos](http://127.0.0.1:4321/#experimentos) mostra o método, o JSON e o link de reprodução. O [Diário](knowledge/decisoes/amostra-fixa.md) explica por que a amostra fica fixa.
+
+Uma série reúne registros que diferem em um parâmetro entre k, λ, semente, T, r e N. A ordem é a do parâmetro, sem inferir datas de realização. Sob a referência com trajetórias independentes, a contagem esperada é Np e a chance de zero acertos é (1 − p)ᴺ. O gráfico logarítmico separa o zero dos valores positivos. A tabela completa continua disponível ao filtrar o gráfico.
 
 ## Como ampliar
 
@@ -84,6 +87,17 @@ Cada nota pode incluir uma explicação intuitiva, caminhos de leitura do códig
 
 ```yaml
 intuicao: A inclinação muda o peso relativo dos caminhos que chegam ao setor escolhido.
+esquema:
+  - passo: Referência p
+    detalhe: Comece com 10% no setor.
+  - passo: Peso exp(λ)
+    detalhe: Aplique o fator ao peso do setor.
+  - passo: Medida inclinada q
+    detalhe: Divida o peso do setor pela soma dos pesos.
+relacoes:
+  - alvo: medida-de-referencia
+    tipo: deriva
+    motivo: A inclinação repondera a distribuição de referência.
 implementacao: [core/modelo.ts, tests/modelo.test.ts]
 historico:
   - data: "2026-12-11"
@@ -93,9 +107,19 @@ historico:
 
 Acrescente um marco quando houver um avanço, uma revisão ou uma decisão que valha registrar. Preserve o histórico anterior. Explique o que mudou, como verificar e o que continua incerto. Só os arquivos listados em `implementacao` aparecem integralmente na página. Para acompanhar edições em desenvolvimento, use `npm run dev`. A prévia estática e a cópia offline passam a refletir as alterações depois de `npm run build` e de recarregar a página.
 
+Use apenas relações justificadas no conteúdo. Em [relacoes.ts](web/src/relacoes.ts) ficam os tipos e a leitura nos dois sentidos. Por exemplo, ao declarar que A deriva de B, o Atlas também informa que B dá origem a A. Uma segunda ligação de B para A cabe quando houver uma justificativa própria. Use `contradiz` apenas para uma incompatibilidade documentada.
+
+### Atribuição e versões
+
+A Linha do tempo lê o Git ao gerar a página. Para identificar o agente, inclua no fim da mensagem do commit um campo `Agente: Codex` ou `Agente: Claude Code` em um bloco separado por uma linha em branco. Registre `Revisado-por: Nome` apenas quando a revisão tiver ocorrido. O autor vem do Git. Créditos posteriores, inclusive uma referência ao PR, podem ser registrados em [autoria.yaml](knowledge/autoria.yaml) pela chave SHA completa, com os campos opcionais `agente`, `origem` e `revisadoPor`. Esses campos prevalecem sobre os do commit. A revisão registrada identifica quem revisou a entrega e não certifica a hipótese.
+
+O resumo usa até 80 commits recentes sem merges em `knowledge/`, `core/`, `tests/`, `web/src/`, `web/css/` e `web/scripts/`. As mudanças locais aparecem juntas. Os totais de notas e execuções contam itens distintos da edição atual. As diferenças mostram até oito versões recentes por caminho, com o texto em Markdown separado do contexto. Renomeações, remoções, clones rasos e a ausência de Git podem reduzir o histórico disponível. Os marcos editoriais continuam acessíveis em todos os casos.
+
+**Cópia offline.** O HTML inclui o texto das versões anteriores das notas atuais, os títulos dos commits, seus autores e os créditos. Confira esses dados antes de distribuir a edição. O navegador não consulta o Git, o GitHub nem os agentes.
+
 ### Conteúdo e ferramentas
 
-- **Conceito.** Use [setores.md](knowledge/conceitos/setores.md) como exemplo. Crie `knowledge/conceitos/<id>.md` com ID estável igual ao nome do arquivo, tipo, título, resumo, status, relações por ID, capítulo e ordem livre dentro dele. Escreva em Markdown com `$...$` ou `$$` em linhas próprias. Rode `npm run index` em `web/`. O Atlas e o capítulo usam os mesmos metadados. O esquema está em [content.config.ts](web/src/content.config.ts).
+- **Conceito.** Use [setores.md](knowledge/conceitos/setores.md) como exemplo. Crie `knowledge/conceitos/<id>.md` com ID estável igual ao nome do arquivo, tipo, título, resumo, status, relações com alvo, tipo e motivo, capítulo e ordem livre dentro dele. Escreva em Markdown com `$...$` ou `$$` em linhas próprias. Rode `npm run index` em `web/`. O Atlas e o capítulo usam os mesmos metadados. O esquema está em [content.config.ts](web/src/content.config.ts).
 - **Laboratório.** Escreva a função pura em `core/` e um teste em `tests/*.test.ts`. Siga [Medida.svelte](web/src/labs/Medida.svelte) para a interface em TypeScript. Em [index.astro](web/src/pages/index.astro), adicione o componente à lista `modelos`, com ID próprio e a unidade de origem. Hidrate-o no script da página. Preserve um resultado inicial legível sem JavaScript. [offline.mjs](web/scripts/offline.mjs) empacota essa mesma entrada para o disco.
 - **Resultado.** Exporte um JSON no laboratório, reabra-o e selecione explicitamente o arquivo que merece entrar em `knowledge/experimentos/execucoes/`. Acrescente a interpretação e os limites em Markdown, seguindo [setor-binomial.md](knowledge/experimentos/setor-binomial.md). Use `capitulo: experimentos` e atualize o índice. Registre decisões em `knowledge/decisoes/` com `capitulo: diario`. Ao mudar o algoritmo, revise a versão em [registro.ts](core/registro.ts) e a compatibilidade dos registros existentes.
 - **Fonte.** Acrescente uma entrada `.ref` com ID estável `ref-N` e `data-tipo` em [bibliografia.md](knowledge/referencias/bibliografia.md). Cite com `href="#ref-N"`. A Biblioteca extrai a entrada e os links de volta para os capítulos que a citam.

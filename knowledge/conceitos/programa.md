@@ -4,7 +4,24 @@ tipo: conceito
 titulo: Programa e limites
 resumo: Fases, critérios de avanço e limites epistemológicos.
 status: proposta
-relacoes: [proposta, prototipo, protocolo]
+intuicao: Cada fase tem uma pergunta própria. Reproduzir números conhecidos testa a implementação. Aplicar o modelo ao mundo observado exige dados e verificações adicionais.
+esquema:
+  - passo: Formalização
+    detalhe: Especifique o espaço de trajetórias e a medida de referência.
+  - passo: Simulação
+    detalhe: Verifique os cálculos em casos sintéticos com resposta conhecida. Esta é a fase atual.
+  - passo: Validação em dados
+    detalhe: Uma etapa futura exige dados independentes e um protocolo definido antes da análise.
+relacoes:
+  - alvo: proposta
+    tipo: delimita
+    motivo: O programa separa a formalização matemática das afirmações que exigem observação.
+  - alvo: prototipo
+    tipo: propoe
+    motivo: A etapa de simulação exige comparar estimativas com uma solução conhecida.
+  - alvo: protocolo
+    tipo: propoe
+    motivo: O estudo controlado pertence a uma fase posterior e ainda depende de pré-registro.
 capitulo: roadmap
 ordem: 1
 ---

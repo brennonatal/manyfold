@@ -1,0 +1,120 @@
+#series-execucoes {
+  container-type: inline-size;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(16px, 2vw, 26px);
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  color: var(--sub);
+  --separacao: 46px;
+}
+
+#series-execucoes header, #series-execucoes header div, .serie-execucoes figcaption,
+.titulo-ponto, .titulo-ponto a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+#series-execucoes header, .serie-execucoes figcaption { justify-content: space-between; }
+#series-execucoes h3 { margin: 0; font-size: 18px; color: var(--text); }
+#series-execucoes header div { min-width: 0; }
+#series-execucoes select {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 7px;
+  color: var(--text);
+  font: inherit;
+  max-width: min(100%, 340px);
+  cursor: pointer;
+}
+
+#escala-execucoes { margin-left: 8px; }
+.serie-execucoes { margin: 14px 0 0; }
+.serie-execucoes figcaption strong { color: var(--text); margin-right: 10px; }
+
+.medida-serie {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 108px;
+  align-items: center;
+  gap: 20px;
+  min-height: 29px;
+}
+
+.medida-serie b { text-align: right; color: var(--text); font-weight: 560; }
+.escala-serie { color: var(--muted); font-size: 12px; margin-top: 16px; }
+.trilho-serie { height: 2px; position: relative; background: var(--line); }
+.escala-serie .trilho-serie { background: transparent; }
+.trilho-serie span { position: absolute; top: 50%; transform: translate(-50%, -50%); }
+.marcas-log span:first-child { left: calc(-1 * var(--separacao)); }
+
+/* Leitura da distribuição na mesma escala para todos os setores da série. */
+.trilho-serie i {
+  position: absolute;
+  top: 50%;
+  left: var(--linear);
+  transform: translate(-50%, -50%);
+  background: var(--accent);
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.frequencia .trilho-serie i { background: var(--accent2); border-radius: 50%; }
+.inclinada .trilho-serie i { background: var(--text); width: 3px; height: 14px; }
+#series-execucoes[data-escala="linear"] :is(.marcas-log, .nota-log),
+#series-execucoes[data-escala="log"] .marcas-lineares { display: none; }
+#series-execucoes[data-escala="log"] .trilho-serie { margin-left: var(--separacao); }
+#series-execucoes[data-escala="log"] .trilho-serie i { left: var(--log); }
+#series-execucoes[data-escala="log"] .trilho-serie i.zero { left: calc(-1 * var(--separacao)); }
+
+.ponto-serie { border-top: 1px solid var(--line); padding: 13px 0; }
+.titulo-ponto { margin-bottom: 6px; gap: 4px 16px; }
+.titulo-ponto a { gap: 3px; font-size: 15px; font-weight: 600; text-decoration: none; }
+.titulo-ponto a:hover { text-decoration: underline; }
+.titulo-ponto > span:last-child { margin-left: auto; }
+.serie-execucoes .sem-acertos {
+  padding: 10px 13px;
+  margin: 9px 0 0;
+  border-left: 2px solid var(--accent2);
+  background: color-mix(in srgb, var(--accent2) 6%, transparent);
+}
+
+.serie-execucoes .leitura-serie { margin: 0; padding-top: 15px; border-top: 1px solid var(--line); }
+.leitura-serie a { margin-left: 5px; white-space: nowrap; }
+
+@container (max-width: 620px) {
+  .medida-serie { grid-template-columns: 80px minmax(0, 1fr) 80px; gap: 12px; font-size: 12px; }
+  .escala-serie, .titulo-ponto span { font-size: 11px; }
+  .escala-serie > span span, #series-execucoes label span { display: none; }
+  .escala-serie > span::after { content: "."; }
+  .serie-execucoes figcaption div { display: contents; }
+  .serie-execucoes figcaption span { flex-basis: 100%; order: 1; }
+  .marcas-log span:nth-child(n+3):not(:last-child):not(:nth-last-child(3)),
+  .marcas-lineares span:nth-child(n+2):not(:last-child):not(:nth-last-child(3)) { display: none; }
+}
+
+@container (max-width: 410px) {
+  #series-execucoes h3 { font-size: 16px; }
+  #series-execucoes header { gap: 5px; }
+  #escala-execucoes { margin: 0; }
+  .serie-execucoes { --separacao: 34px; }
+  .medida-serie { grid-template-columns: 70px minmax(0, 1fr) 74px; gap: 9px; font-size: 11px; }
+  .titulo-ponto { gap: 4px 8px; }
+  .marcas-log span:nth-child(n+3):not(:last-child),
+  .marcas-lineares span:nth-child(n+2):not(:last-child) { display: none; }
+}
+
+@container (max-width: 290px) {
+  .titulo-ponto span span { display: none; }
+  #series-execucoes h3 { font-size: 14px; }
+  #series-execucoes select { font-size: 12px; }
+}
+
+@media print {
+  #series-execucoes { display: none; }
+}

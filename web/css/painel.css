@@ -195,10 +195,10 @@
 /* Contexto de leitura e inspeção de código */
 .contexto { font-size: 13px; margin: 20px 0; color: var(--muted); }
 .contexto summary { cursor: pointer; display: flex; gap: 8px; justify-content: space-between; align-items: center; }
-.contexto summary span { color: var(--accent); white-space: nowrap; }
-.contexto summary span::after { content: " +"; }
+.contexto > summary span { color: var(--accent); white-space: nowrap; }
+.contexto > summary span::after { content: " +"; }
 .contexto[open] { padding: 15px 20px; border-radius: 10px; background: var(--panel); }
-.contexto[open] summary span::after { content: " −"; }
+.contexto[open] > summary span::after { content: " −"; }
 .contexto p { font-size: 15px; margin: 15px 0; }
 .contexto-links { display: flex; gap: 6px 16px; flex-wrap: wrap; margin-bottom: 12px; }
 .contexto-links a, .contexto button { gap: 7px; }

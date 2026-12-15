@@ -4,7 +4,21 @@ tipo: referencia
 titulo: Referências
 resumo: Obras, artigos e orientação sobre pré-registro.
 status: fontes citadas
-relacoes: [transurfing, evidencias]
+intuicao: Cada fonte tem um papel. A obra que inspirou a pergunta, o método matemático e os estudos empíricos permitem conclusões diferentes.
+esquema:
+  - passo: Fonte
+    detalhe: Identifique o autor, a obra e o tipo de publicação.
+  - passo: Trecho que cita
+    detalhe: Na Biblioteca, abra o trecho que usa a fonte para verificar a afirmação.
+  - passo: Uso na investigação
+    detalhe: Distinga uma inspiração conceitual de um método matemático ou de um resultado empírico.
+relacoes:
+  - alvo: transurfing
+    tipo: sustenta
+    motivo: Os livros documentam os termos de origem usados na comparação conceitual.
+  - alvo: evidencias
+    tipo: sustenta
+    motivo: Os artigos citados fornecem os resultados resumidos na análise da literatura.
 capitulo: referencias
 ordem: 1
 ---

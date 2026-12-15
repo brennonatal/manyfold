@@ -1,12 +1,25 @@
 ---
 id: monte-carlo
 intuicao: Sorteamos caminhos e contamos quantos terminam no setor. Se o setor for muito raro, mesmo uma amostra grande pode passar inteira sem um único acerto.
-implementacao: [core/modelo.ts, core/registro.ts, tests/modelo.test.ts, tests/registro.test.ts]
+implementacao: [core/modelo.ts, core/registro.ts, tests/modelo.test.ts, tests/registro.test.ts, core/sensibilidade.ts, tests/sensibilidade.test.ts]
 tipo: modelo
 titulo: Monte Carlo
 resumo: Frequência de referência e estimativa por reponderação.
 status: estimadores
-relacoes: [setores, mudanca-de-medida]
+esquema:
+  - passo: Sortear N caminhos
+    detalhe: O exemplo usa 5.000 trajetórias de doze passos e a semente 2026.
+  - passo: Contar acertos
+    detalhe: Na amostra de referência, 539 chegam a pelo menos oito subidas.
+  - passo: Estimar frequência
+    detalhe: Divida 539 por 5.000. A estimativa de 10,78% pode diferir da probabilidade exata de 11,174%.
+relacoes:
+  - alvo: setores
+    tipo: depende
+    motivo: O indicador do setor decide qual caminho contribui para a contagem.
+  - alvo: mudanca-de-medida
+    tipo: aplica
+    motivo: O estimador reponderado usa pesos de inclinação. O laboratório binário calcula q separadamente com p exata.
 capitulo: arquitetura
 ordem: 2
 ---
