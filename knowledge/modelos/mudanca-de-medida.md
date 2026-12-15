@@ -4,7 +4,29 @@ tipo: modelo
 titulo: Mudança de medida
 resumo: Inclinação exponencial e solução exata para um setor binário.
 status: resultado analítico
-relacoes: [medida-de-referencia, setores, intencao-externa, monte-carlo, bibliografia]
+esquema:
+  - passo: Referência p
+    detalhe: Comece com 10% de probabilidade no setor e 90% fora dele.
+  - passo: Peso exp(λ)
+    detalhe: Para λ = 0,8, multiplique o peso do setor por cerca de 2,23. O peso fora do setor continua em 0,90.
+  - passo: Medida inclinada q
+    detalhe: Divida o novo peso do setor pela soma dos dois pesos. O resultado é cerca de 19,8%.
+relacoes:
+  - alvo: medida-de-referencia
+    tipo: deriva
+    motivo: A nova medida repondera os caminhos da referência e preserva os caminhos possíveis.
+  - alvo: setores
+    tipo: depende
+    motivo: No caso binário, o indicador do setor separa os dois grupos de caminhos.
+  - alvo: intencao-externa
+    tipo: delimita
+    motivo: O parâmetro imposto representa um desvio hipotético sem identificar sua causa física.
+  - alvo: monte-carlo
+    tipo: motiva
+    motivo: Para eventos gerais, a reponderação de uma amostra oferece uma forma de estimar a nova probabilidade.
+  - alvo: bibliografia
+    tipo: cita
+    motivo: A inclinação exponencial usa a formulação de famílias exponenciais da referência matemática.
 capitulo: intencao
 ordem: 1
 intuicao: Imagine uma balança. A inclinação muda o peso relativo dos caminhos que chegam ao setor escolhido. Os caminhos continuam os mesmos. O novo peso vem da escolha de λ.

@@ -5,7 +5,20 @@ titulo: Medida de referência
 resumo: Dinâmica de Markov, política e probabilidade de uma trajetória.
 status: definição
 intuicao: Dois caminhos podem ter o mesmo número de passos e probabilidades diferentes. A medida de referência leva em conta o ponto de partida e a chance de cada ação e transição ao longo do caminho.
-relacoes: [trajetorias, bibliografia]
+esquema:
+  - passo: Distribuição inicial
+    detalhe: Na simulação, todos os caminhos começam em zero.
+  - passo: Ações e transições
+    detalhe: A cada passo independente, a chance de subir é r. A de ficar é 1 − r.
+  - passo: Peso do caminho
+    detalhe: Subir e depois ficar tem probabilidade r × (1 − r). Para r = 0,45, isso dá 24,75%.
+relacoes:
+  - alvo: trajetorias
+    tipo: depende
+    motivo: O espaço de trajetórias define os caminhos aos quais se atribuem pesos.
+  - alvo: bibliografia
+    tipo: cita
+    motivo: A formulação de estados, políticas e transições recorre à referência sobre aprendizagem por reforço.
 capitulo: modelo
 ordem: 2
 ---

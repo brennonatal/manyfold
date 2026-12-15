@@ -4,7 +4,21 @@ tipo: conceito
 titulo: Estados e trajetórias
 resumo: Histórias admissíveis em horizonte finito.
 status: definição
-relacoes: [medida-de-referencia, setores]
+intuicao: Uma trajetória guarda o percurso inteiro. Dois caminhos podem chegar ao mesmo estado final por sequências diferentes de passos.
+esquema:
+  - passo: Estado inicial
+    detalhe: Comece no estado zero e observe dois passos.
+  - passo: Sequência de passos
+    detalhe: Subir e depois ficar gera o percurso 0 → 1 → 1.
+  - passo: Estado final
+    detalhe: Ficar e depois subir também leva a 1. O percurso foi 0 → 0 → 1.
+relacoes:
+  - alvo: medida-de-referencia
+    tipo: motiva
+    motivo: Depois de identificar os caminhos admissíveis, é preciso atribuir probabilidades a eles.
+  - alvo: setores
+    tipo: motiva
+    motivo: O critério de um setor agrupa diferentes caminhos em um mesmo evento.
 capitulo: modelo
 ordem: 1
 ---

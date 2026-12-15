@@ -4,7 +4,21 @@ tipo: experimento
 titulo: Protótipo reproduzível
 resumo: Critérios de sucesso para a simulação sintética.
 status: plano de simulação
-relacoes: [monte-carlo, mundo-probabilistico]
+intuicao: Em um mundo sintético conhecemos as regras. Podemos conferir se o programa recupera os valores esperados antes de considerar dados reais.
+esquema:
+  - passo: Definir as regras
+    detalhe: Escolha um modelo pequeno em que seja possível calcular o resultado à mão.
+  - passo: Simular
+    detalhe: Registre parâmetros, algoritmo e semente para repetir a execução.
+  - passo: Conferir com o exato
+    detalhe: Avalie a diferença considerando o erro amostral. Uma única simulação não basta para mostrar convergência.
+relacoes:
+  - alvo: monte-carlo
+    tipo: aplica
+    motivo: A estimativa por amostragem pode ser confrontada com uma probabilidade calculada exatamente.
+  - alvo: mundo-probabilistico
+    tipo: deriva
+    motivo: O protótipo implementa uma versão discreta e limitada da arquitetura proposta.
 capitulo: arquitetura
 ordem: 3
 ---

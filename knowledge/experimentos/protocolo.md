@@ -4,7 +4,24 @@ tipo: experimento
 titulo: Experimento controlado
 resumo: Proposta de teste com fonte isolada e análise por sessão.
 status: protocolo proposto
-relacoes: [intencao-externa, evidencias, bibliografia]
+intuicao: A proposta compara sessões com instruções diferentes e isola a fonte de resultados. A questão é se sobra algum desvio após controlar os canais conhecidos.
+esquema:
+  - passo: Pré-registro
+    detalhe: Fixe alvo, tamanho da amostra e regra de parada antes da coleta.
+  - passo: Sessões aleatórias
+    detalhe: O desenho proposto sorteia a condição e o alvo e mantém a fonte isolada.
+  - passo: Análise cega
+    detalhe: Compare as sessões pelo método definido antes de abrir os rótulos das condições.
+relacoes:
+  - alvo: intencao-externa
+    tipo: discute
+    motivo: O desenho proposto permitiria testar uma previsão operacional da hipótese residual.
+  - alvo: evidencias
+    tipo: deriva
+    motivo: Os limites dos resultados anteriores motivam controles contra vieses e a necessidade de replicação.
+  - alvo: bibliografia
+    tipo: cita
+    motivo: A referência de pré-registro orienta a definição antecipada da análise e dos critérios de parada.
 capitulo: experimento
 ordem: 1
 ---

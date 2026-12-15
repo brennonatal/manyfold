@@ -1,0 +1,128 @@
+---
+import { dataCurta, type Caderno } from "./caderno";
+import Icone from "./Icone.astro";
+
+interface Props { caderno: Caderno }
+const { mapa, entregas, versoes, foco } = Astro.props.caderno;
+const agentes = Array.from(new Set(entregas.map(e => e.agente || "")));
+const titulo = (id: string) => mapa.find(n => n.id === id)!.titulo;
+const iniciais = foco.find(n => versoes[n.id]?.length > 1) ?? mapa.find(n => versoes[n.id]?.length > 1) ?? mapa[0];
+const rotulos = Object.fromEntries(entregas.map(e =>
+  [e.id, e.data ? [dataCurta(e.data), e.id.slice(0,7), e.agente].filter(Boolean).join(" · ") : "Edição local"]
+));
+rotulos.atual = "Edição atual";
+
+// Não atribua uma descoberta a uma mudança no sumário ou no mapa.
+function mudancas(entrega: Caderno["entregas"][number]) {
+  return entrega.notas.map(id => {
+    const lista = versoes[id];
+    const pos = lista.findIndex(v => v.id === entrega.id);
+    const atual = lista[pos];
+    const anterior = pos >= 0 && lista[pos + 1];
+    const tipo = !anterior ? "" : anterior.texto !== atual.texto ? "Texto" :
+      anterior.contexto !== atual.contexto ? "Contexto" : "Formatação";
+    return { id, tipo };
+  });
+}
+const notasPorEntrega = new Map(entregas.map(e => [e.id, mudancas(e)]));
+const filtros = [undefined, ...agentes].map(agente => {
+  const lista = entregas.filter(e => agente === undefined || (e.agente || "") === agente);
+  const notas = new Set(lista.flatMap(e => e.notas)).size;
+  const execucoes = new Set(lista.flatMap(e => e.execucoes)).size;
+  const revisadas = lista.filter(e => e.revisadoPor).length;
+  const nome = agente === undefined ? "Todas as contribuições" : agente || "Agente não registrado";
+  const porTipo = lista.flatMap(e => notasPorEntrega.get(e.id)!);
+  const contar = (tipo: string, descricao: string) => {
+    const total = porTipo.filter(n => n.tipo === tipo).length;
+    return total && total + (total === 1 ? " versão " : " versões ") + descricao;
+  };
+  const resumo = [
+    contar("Texto", "com mudança no texto"),
+    contar("Contexto", "com mudança apenas no contexto"),
+    contar("Formatação", "com mudança de formatação"),
+    contar("", "sem edição anterior disponível"),
+  ].filter(Boolean).join(" · ");
+  return { nome, lista, notas, execucoes, revisadas, resumo };
+});
+---
+<section id="contribuicoes" class="contribuicoes" aria-labelledby="titulo-contribuicoes">
+  <div class="linha-titulo">
+    <h3 id="titulo-contribuicoes">Contribuições</h3>
+    {entregas.length > 0 && <label class="interativo">Agente
+      <select id="filtro-agente">
+        {filtros.map((f, i) => <option value={i}>{f.nome} · {f.lista.length}</option>)}
+      </select>
+    </label>}
+  </div>
+  {!entregas.length ? <p>Histórico do Git indisponível nesta edição. Os marcos editoriais continuam disponíveis acima.</p> :
+    <Fragment>
+      <p>Resumo gerado pelos arquivos alterados. A autoria vem do Git. Agente e revisão dependem de créditos explícitos.</p>
+      <div aria-live="polite">
+        {filtros.map((f, i) => (
+          <div class="balanco-entregas" hidden={i !== 0}>
+            <span><strong>{f.lista.length}</strong> {f.lista.length === 1 ? "entrega" : "entregas"}</span>
+            <span><strong>{f.notas}</strong> {f.notas === 1 ? "nota" : "notas"}</span>
+            <span><strong>{f.execucoes}</strong> {f.execucoes === 1 ? "execução" : "execuções"}</span>
+            <span><strong>{f.revisadas}</strong> com revisão registrada</span>
+            {f.resumo && <small>{f.resumo}</small>}
+          </div>
+        ))}
+      </div>
+      <div class="entregas">
+        {entregas.map(e => (
+          <details class="entrega" data-filtro={agentes.indexOf(e.agente || "") + 1}>
+            <summary>
+              <span class="origem-entrega">
+                {e.data ? <time datetime={e.data}>{dataCurta(e.data)}</time> : "Em edição"}
+                <span>{e.agente || "Agente não registrado"}</span>
+              </span>
+              <span>
+                <strong>{e.titulo}</strong>
+                <span class="escopo-entrega">{[
+                  e.notas.length ? e.notas.length + (e.notas.length === 1 ? " nota" : " notas") : "",
+                  e.execucoes.length ? e.execucoes.length + (e.execucoes.length === 1 ? " execução" : " execuções") : "",
+                  ...e.secoes,
+                ].filter(Boolean).join(" · ") || "Arquivos do projeto"}</span>
+              </span>
+              <Icone nome="avancar" tamanho={16} />
+            </summary>
+            <div class="credito">
+              <span>Autoria <b>{e.autor || "Sem registro"}</b></span>
+              <span>Origem <b title={e.id}>{e.data ? [e.origem, e.id.slice(0,7)].filter(Boolean).join(" · ") : "Cópia local"}</b></span>
+              <span>Revisão <b>{e.revisadoPor || "Sem registro"}</b></span>
+              <span>Arquivos no escopo <b>{e.total}</b></span>
+            </div>
+            {notasPorEntrega.get(e.id)!.map(({ id, tipo }) => (
+              <div class="assunto-entrega">
+                <a href={"#" + id}>{titulo(id)}</a>
+                {tipo && <a class="interativo" href="#versoes" data-versao={id} data-entrega={e.id}>{tipo} · Ver mudanças →</a>}
+              </div>
+            ))}
+            {e.execucoes.map(id => <div class="assunto-entrega"><a href={"#" + id}>Execução · {id.slice(9)}</a></div>)}
+            {e.codigo.length > 0 && <div class="codigo-entrega">Código associado a
+              {e.codigo.map(id => <a href={"#" + id}>{titulo(id)}</a>)}
+            </div>}
+          </details>
+        ))}
+      </div>
+      <button type="button" id="mais-entregas" hidden>Mostrar mais contribuições</button>
+    </Fragment>}
+</section>
+
+<section class="painel-versoes" id="versoes" aria-labelledby="titulo-versoes" data-versoes={JSON.stringify(versoes)} data-rotulos={JSON.stringify(rotulos)}>
+  <div class="linha-titulo">
+    <h3 id="titulo-versoes">Comparar versões</h3>
+    <a href={"#" + iniciais.id} id="ler-versao" class="interativo">Ler nota atual <Icone nome="seta" tamanho={16} /></a>
+  </div>
+  <noscript>Ative o JavaScript para comparar versões de uma nota.</noscript>
+  <div class="seletores-versao interativo">
+    <label>Assunto
+      <select id="nota-versao">
+        {mapa.map(n => <option value={n.id} selected={n.id === iniciais.id}>{n.titulo}</option>)}
+      </select>
+    </label>
+    <label>De<select id="versao-antes"></select></label>
+    <label>Para<select id="versao-depois"></select></label>
+  </div>
+  <div id="diferencas" aria-live="polite"></div>
+</section>

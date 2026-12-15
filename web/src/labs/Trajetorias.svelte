@@ -5,7 +5,8 @@
   import { erroAbsoluto, ficha, numero, percentual } from "./formatos";
   import Rede from "./Rede.svelte";
   import Histograma from "./Histograma.svelte";
-  import Comparacao from "./Comparacao.svelte";
+  import Comparacao, { type Cenario } from "./Comparacao.svelte";
+  import Sensibilidade from "./Sensibilidade.svelte";
 
   const c = $state({ ...PADRAO });
   // As dependências são propriedades individuais. k e λ nunca disparam sorteios.
@@ -14,9 +15,14 @@
   const res = $derived(apurar(linhas[c.T], contagens, c.k, c.lambda));
   const registro = $derived(registrar(c, res));
   let agente = $state(false);
-  let histograma = $state(false);
-  let ampliar = $state(false);
-  let fixo = $state.raw<Registro | null>(null);
+  let grafico = $state<"rede" | "distribuicao" | "setor" | "sensibilidade">("rede");
+  let fixos = $state.raw<Cenario[]>([]);
+  const fixo = $derived(fixos[0]?.registro);
+  const campos = Object.keys(PADRAO) as (keyof Parametros)[];
+  const repetido = $derived(fixos.some(item => campos.every(campo => item.registro.parametros[campo] === c[campo])));
+  let proximoId = 1;
+  let laboratorio: HTMLDivElement;
+  let lista = $state<HTMLDivElement>();
   let mensagem = $state("");
   let link = $state("");
   let arquivo: HTMLInputElement;
@@ -98,9 +104,15 @@
     copiar(link, "Link do cenário copiado.");
   }
 
-  function mostrarDistribuicao(ampliada: boolean) {
-    histograma = true;
-    ampliar = ampliada;
+  function fixar() {
+    if (repetido) return;
+    if (fixos.length === 0) proximoId = 1;
+    fixos = [...fixos, { id: proximoId++, registro }];
+  }
+
+  function aplicar(item: Cenario) {
+    abrir(item.registro.parametros, `Cenário ${item.id} aplicado.`);
+    laboratorio.scrollIntoView({ block: "start" });
   }
 
   function limparAvisos() {
@@ -109,7 +121,7 @@
   }
 </script>
 
-<div class="lab trajetorias">
+<div class="lab trajetorias" bind:this={laboratorio}>
   <div class="lab-header">
     <div>
       <span class="tag">SIMULAÇÃO SINTÉTICA</span>
@@ -120,9 +132,13 @@
         <button aria-pressed={!agente} onclick={() => { agente = false; limparAvisos(); }}>Explorar</button>
         <button aria-pressed={agente} onclick={() => { agente = true; limparAvisos(); }}>Para o agente</button>
       </div>
-      <button class="fixar" aria-pressed={!!fixo} onclick={() => fixo = fixo ? null : registro}>
-        {fixo ? "Encerrar comparação" : "Fixar para comparar"}
+      <button class="fixar" disabled={repetido} onclick={fixar}
+        title={repetido ? "O cenário atual já está na comparação." : undefined}>
+        {fixo ? "Adicionar cenário" : "Fixar para comparar"}
       </button>
+      {#if fixo}
+        <button onclick={() => lista?.scrollIntoView({ block: "start" })}>Ver comparação ({fixos.length})</button>
+      {/if}
     </div>
   </div>
 
@@ -166,15 +182,15 @@
       <div class="stats" aria-live="polite">
         <div>
           <span>Referência exata p</span><b id="exactMetric">{percentual(res.p)}</b>
-          {#if fixo}<small>Fixo {percentual(fixo.resultados.p)}</small>{/if}
+          {#if fixo}<small>Fixo {fixos[0].id} · {percentual(fixo.resultados.p)}</small>{/if}
         </div>
         <div>
           <span>Monte Carlo</span><b id="mcMetric">{percentual(res.frequencia, 2)}</b>
-          {#if fixo}<small>Fixo {percentual(fixo.resultados.frequencia, 2)}</small>{/if}
+          {#if fixo}<small>Fixo {fixos[0].id} · {percentual(fixo.resultados.frequencia, 2)}</small>{/if}
         </div>
         <div>
           <span>Inclinada exata q</span><b class="accent" id="inclinedMetric">{percentual(res.q)}</b>
-          {#if fixo}<small>Fixo {percentual(fixo.resultados.q)}</small>{/if}
+          {#if fixo}<small>Fixo {fixos[0].id} · {percentual(fixo.resultados.q)}</small>{/if}
         </div>
       </div>
       <p class="balanco"><strong>{numero(res.acertos, 0)} acertos</strong> em {numero(c.N, 0)} trajetórias · erro absoluto <span id="errMetric">{erroAbsoluto(res.p, res.frequencia)} p.p.</span></p>
@@ -183,18 +199,24 @@
       {/if}
       <div class="seletor-grafico interativo">
         <div class="alternador">
-          <button aria-pressed={!histograma} onclick={() => histograma = false}>Rede de estados</button>
-          <button aria-pressed={histograma} onclick={() => mostrarDistribuicao(false)}>Distribuição final</button>
+          <button aria-pressed={grafico === "rede"} onclick={() => grafico = "rede"}>Rede de estados</button>
+          <button aria-pressed={grafico === "distribuicao" || grafico === "setor"} onclick={() => grafico = "distribuicao"}>Distribuição final</button>
+          <button aria-pressed={grafico === "sensibilidade"} onclick={() => grafico = "sensibilidade"}>Sensibilidade</button>
         </div>
-        <button class="ampliar" aria-pressed={histograma && ampliar}
-          onclick={() => mostrarDistribuicao(!(histograma && ampliar))}>
-          {histograma && ampliar ? "Mostrar todos" : "Ampliar setor"}
-        </button>
+        {#if grafico !== "sensibilidade"}
+          <button class="ampliar" aria-pressed={grafico === "setor"}
+            onclick={() => grafico = grafico === "setor" ? "distribuicao" : "setor"}>
+            {grafico === "setor" ? "Mostrar todos" : "Ampliar setor"}
+          </button>
+        {/if}
       </div>
-      {#if histograma}
-        <Histograma exata={linhas[c.T]} {contagens} N={c.N} k={c.k} lambda={c.lambda} {ampliar} />
-      {:else}
+      {#if grafico === "rede"}
         <Rede {linhas} r={c.r} k={c.k} />
+      {:else if grafico === "sensibilidade"}
+        <Sensibilidade exata={linhas[c.T]} {contagens} k={c.k} lambda={c.lambda}
+          selecionar={(eixo, valor) => { c[eixo] = valor; limparAvisos(); }} />
+      {:else}
+        <Histograma exata={linhas[c.T]} {contagens} N={c.N} k={c.k} lambda={c.lambda} ampliar={grafico === "setor"} />
       {/if}
     </div>
   </div>
@@ -222,8 +244,11 @@
   {/if}
   <p class="retorno interativo" role="status">{mensagem}</p>
   {#if fixo}
-    <p class="mini-note">Cenário fixado. Altere os controles ou abra outro JSON para comparar.</p>
-    <Comparacao {fixo} atual={registro} />
+    <div bind:this={lista}>
+      <Comparacao {fixos} atual={registro} {aplicar}
+        remover={id => fixos = fixos.filter(item => item.id !== id)}
+        encerrar={() => fixos = []} />
+    </div>
   {/if}
   <div class="acoes interativo">
     <a class="proximo" href="#mudanca-de-medida">← Fórmula da inclinação</a>

@@ -4,7 +4,27 @@ tipo: hipotese
 titulo: Intenção externa
 resumo: Hipóteses concorrentes, canais causais e limites da analogia.
 status: sem validação empírica
-relacoes: [mudanca-de-medida, protocolo, evidencias, bibliografia]
+intuicao: Se um resultado muda, pode ter mudado a forma de agir ou de observar. Para investigar um efeito residual, é preciso distinguir essas explicações e controlar erros do modelo e da medição.
+esquema:
+  - passo: Hipótese
+    detalhe: É preciso separar uma mudança nas ações de um possível efeito residual.
+  - passo: Previsão observável
+    detalhe: H₁ prevê uma diferença reproduzível entre condições mesmo com os canais conhecidos isolados.
+  - passo: Controle necessário
+    detalhe: Verifique a calibração da referência, a seleção dos dados e o isolamento da fonte.
+relacoes:
+  - alvo: mudanca-de-medida
+    tipo: motiva
+    motivo: A hipótese inspira uma parametrização de desvios. Escolher λ impõe o efeito matemático.
+  - alvo: protocolo
+    tipo: motiva
+    motivo: Distinguir um efeito residual de uma mudança de comportamento exige controles independentes.
+  - alvo: evidencias
+    tipo: discute
+    motivo: A literatura reunida orienta a interpretação e ainda não confirma a hipótese externa.
+  - alvo: bibliografia
+    tipo: cita
+    motivo: A interpretação de muitos mundos é citada apenas como analogia estrutural.
 capitulo: conceitos
 ordem: 2
 ---

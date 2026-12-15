@@ -1,7 +1,18 @@
-<script lang="ts">
+<script module lang="ts">
   import type { Registro } from "../../../core/registro";
+  export type Cenario = { id: number; registro: Registro };
+</script>
+
+<script lang="ts">
   import { numero, percentual } from "./formatos";
-  let { fixo, atual }: { fixo: Registro; atual: Registro } = $props();
+
+  let { fixos, atual, remover, aplicar, encerrar }: {
+    fixos: Cenario[];
+    atual: Registro;
+    remover: (id: number) => void;
+    aplicar: (cenario: Cenario) => void;
+    encerrar: () => void;
+  } = $props();
 
   function linhas({parametros: p, resultados: res}: Registro) {
     return {
@@ -11,18 +22,60 @@
       "Monte Carlo": percentual(res.frequencia, 2), "Inclinada q": percentual(res.q),
     };
   }
-  const a = $derived(linhas(fixo));
-  const b = $derived(linhas(atual));
-  const chaves = $derived(Object.keys(a) as (keyof typeof a)[]);
+  const referencia = $derived(linhas(fixos[0].registro));
+  const valores = $derived(linhas(atual));
+  const chaves = $derived(Object.keys(valores) as (keyof typeof valores)[]);
+  // Repetir a coluna atual a cada quatro cenários evita cortar colunas no PDF.
+  const grupos = $derived.by(() => {
+    const colunas = fixos.map(c => ({ ...c, valores: linhas(c.registro) }));
+    const tabelas = [];
+    for (let i = 0; i < colunas.length; i += 4) tabelas.push(colunas.slice(i, i + 4));
+    return tabelas;
+  });
 </script>
 
-<div class="table-wrap comparacao">
-  <table>
-    <thead><tr><th>Comparação</th><th>Fixo</th><th>Atual</th></tr></thead>
-    <tbody>
-      {#each chaves as chave}
-        <tr><td>{chave}</td><td>{a[chave]}</td><td class:accent={a[chave] !== b[chave]}>{b[chave]}</td></tr>
-      {/each}
-    </tbody>
-  </table>
+<div class="comparacao">
+  <div class="cabecalho-comparacao">
+    <h4>Comparação de cenários</h4>
+    <button onclick={encerrar}>Encerrar comparação</button>
+  </div>
+  <p class="mini-note">Os destaques indicam diferenças em relação ao primeiro cenário fixado. A comparação dura até recarregar a página.</p>
+  {#each grupos as grupo}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Medida</th>
+            {#each grupo as c (c.id)}
+              <th scope="col" data-fixo={c.id}>
+                Fixo {c.id}
+                <button class="remover" aria-label={`Remover cenário ${c.id}`} title="Remover da comparação" onclick={() => remover(c.id)}>×</button>
+              </th>
+            {/each}
+            <th scope="col">Atual</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each chaves as chave}
+            <tr>
+              <td>{chave}</td>
+              {#each grupo as c (c.id)}
+                <td class:accent={c.valores[chave] !== referencia[chave]}>{c.valores[chave]}</td>
+              {/each}
+              <td class:accent={valores[chave] !== referencia[chave]}>{valores[chave]}</td>
+            </tr>
+          {/each}
+        </tbody>
+        <tfoot class="interativo">
+          <tr>
+            <td></td>
+            {#each grupo as c (c.id)}
+              <td><button aria-label={`Aplicar cenário ${c.id}`} onclick={() => aplicar(c)}>Aplicar</button></td>
+            {/each}
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  {/each}
 </div>

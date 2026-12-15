@@ -4,7 +4,24 @@ tipo: conceito
 titulo: Conceitos do Transurfing
 resumo: Correspondências propostas entre o livro e o modelo.
 status: interpretação
-relacoes: [trajetorias, setores, intencao-externa]
+intuicao: A tradução para a matemática permite testar uma interpretação específica de cada termo do livro. Uma analogia bem definida ainda precisa de evidência física.
+esquema:
+  - passo: Termo do livro
+    detalhe: Um exemplo é a expressão “linha da vida”.
+  - passo: Interpretação
+    detalhe: Podemos interpretá-la como a sequência de estados percorridos.
+  - passo: Representação formal
+    detalhe: O modelo descreve essa sequência como uma trajetória. A tradução não demonstra uma tese física.
+relacoes:
+  - alvo: trajetorias
+    tipo: aplica
+    motivo: A linha da vida é representada por uma trajetória realizada.
+  - alvo: setores
+    tipo: aplica
+    motivo: O setor da obra é interpretado como um evento mensurável.
+  - alvo: intencao-externa
+    tipo: discute
+    motivo: A tradução trata a intenção externa como uma pergunta em aberto sobre um possível desvio.
 capitulo: conceitos
 ordem: 1
 ---

@@ -4,7 +4,21 @@ tipo: conceito
 titulo: Setores e previsões
 resumo: Eventos definidos antes do resultado e previsão condicional.
 status: definição
-relacoes: [medida-de-referencia, monte-carlo]
+intuicao: Se a regra for chegar a oito subidas em doze passos, todos os caminhos que terminam com oito ou mais pertencem ao mesmo setor. A ordem das subidas pode variar.
+esquema:
+  - passo: Fixar o critério
+    detalhe: Escolha o limiar k = 8 antes de observar o resultado.
+  - passo: Classificar caminhos
+    detalhe: No passo 12, um caminho com sete subidas fica fora. Com oito, entra.
+  - passo: Somar os pesos
+    detalhe: Na referência binomial, some as probabilidades dos estados finais de 8 a 12.
+relacoes:
+  - alvo: medida-de-referencia
+    tipo: depende
+    motivo: A probabilidade do setor soma os pesos dos caminhos que satisfazem seu critério.
+  - alvo: monte-carlo
+    tipo: motiva
+    motivo: Quando enumerar caminhos é caro, a frequência na amostra estima a probabilidade do setor.
 capitulo: modelo
 ordem: 3
 ---

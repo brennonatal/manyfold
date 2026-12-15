@@ -4,7 +4,24 @@ tipo: conceito
 titulo: Problema de pesquisa
 resumo: Representação, mensuração e investigação causal.
 status: questões abertas
-relacoes: [trajetorias, intencao-externa, bibliografia]
+intuicao: Para perguntar se a intenção muda um resultado, precisamos descrever os caminhos possíveis, calcular a chance do evento e separar o efeito das ações do observador.
+esquema:
+  - passo: Representar
+    detalhe: Quais trajetórias as regras do modelo permitem?
+  - passo: Medir probabilidades
+    detalhe: Uma trajetória possível pode ser muito improvável. Que peso ela recebe?
+  - passo: Investigar causas
+    detalhe: Se o resultado muda, que papel têm as ações, a percepção e as condições iniciais?
+relacoes:
+  - alvo: trajetorias
+    tipo: depende
+    motivo: O problema de representação começa por definir o que constitui um caminho possível.
+  - alvo: intencao-externa
+    tipo: motiva
+    motivo: A pergunta causal exige distinguir decisões observáveis de uma eventual influência residual.
+  - alvo: bibliografia
+    tipo: cita
+    motivo: Os livros de Zeland são a origem das perguntas, sem fornecer uma medida de probabilidade.
 capitulo: problema
 ordem: 1
 ---

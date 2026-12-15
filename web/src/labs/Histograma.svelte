@@ -1,6 +1,6 @@
 <script lang="ts">
   import { distribuicaoInclinada } from "../../../core/inclinacao";
-  import { esquerda, base, largura, percentual, y } from "./formatos";
+  import { esquerda, base, largura, percentual, tetoGrafico, y } from "./formatos";
   import Grade from "./Grade.svelte";
 
   let { exata, contagens, N, k, lambda, ampliar }: {
@@ -13,11 +13,7 @@
   const pico = $derived(Math.max(...estados, ...inclinada.slice(inicio), Math.max(...contagens.slice(inicio)) / N));
   // Só a janela e a escala do eixo mudam no detalhe. As massas continuam
   // relativas a todos os estados, inclusive no caso de um único estado.
-  const maximo = $derived.by(() => {
-    const unidade = 10 ** Math.floor(Math.log10(pico));
-    const passo = [1, 2, 3, 4, 6, 8].find(n => n * unidade >= pico) ?? 10;
-    return Math.min(1, passo * unidade);
-  });
+  const maximo = $derived(tetoGrafico(pico));
   const intervalo = $derived(largura / estados.length);
   const barra = $derived(Math.min(76, intervalo * 0.72));
 </script>

@@ -54,7 +54,8 @@ for (const fonte of $("[data-codigo]")) {
   assert.equal($(`pre[data-arquivo="${caminho}"]`).text(), readFileSync("../" + caminho, "utf8"));
 }
 assert.equal($(".katex-error, .math-inline, .math-display").length, 0);
-assert(!$(".chapter").clone().find(".katex").remove().end().text().includes("$"), "Delimitador TeX não renderizado");
+// Os créditos e títulos dos commits são texto livre, inclusive com cifrões.
+assert(!$(".chapter").clone().find(".katex, #contribuicoes").remove().end().text().includes("$"), "Delimitador TeX não renderizado");
 assert($(".chapter:not(.anexo) math").length >= 51);
 assert($(".chapter:not(.anexo) .katex-display").length >= 11);
 for (const formula of $("math")) {

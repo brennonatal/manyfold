@@ -2,6 +2,7 @@ import { existsSync, globSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { conferirRelacoes } from "../src/relacoes.ts";
 
 const raiz = fileURLToPath(new URL("../../knowledge/", import.meta.url));
 const indice = join(raiz, "INDEX.md");
@@ -27,10 +28,9 @@ const linhas = [
   "Mudança de medida → [hipótese](hipoteses/intencao-externa.md) → [fórmula](modelos/mudanca-de-medida.md) → [cálculo](../core/modelo.ts) → [teste](../tests/modelo.test.ts) → [interface](../web/src/labs/Medida.svelte) em `#laboratorio-medida`.",
   "",
 ];
+const ids = new Set(notas.keys());
 for (const nota of notas.values()) {
-  for (const id of nota.relacoes) {
-    if (!notas.has(id)) throw new Error(`Relação inexistente em ${nota.caminho} → ${id}`);
-  }
+  conferirRelacoes(nota.id, nota.relacoes, ids);
   linhas.push(`- [${nota.titulo}](${nota.caminho}) — ${nota.resumo}`);
 }
 

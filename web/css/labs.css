@@ -311,3 +311,62 @@ input[type="range"] {
   .ajustes h4 { display: none; }
   .explicacao.oculto { display: block; }
 }
+
+.sensibilidade .eixo, .cabecalho-comparacao {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  justify-content: space-between;
+}
+.sensibilidade .eixo { margin-top: 10px; }
+.sensibilidade .eixo strong { font: 14px ui-monospace, monospace; color: var(--accent); }
+.sensibilidade .plot-wrap { cursor: crosshair; touch-action: pan-y; user-select: none; }
+.sensibilidade .plot-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sensibilidade tr[aria-current] td { background: var(--panel2); color: var(--accent); }
+.sensibilidade .valores-estados .table-wrap { position: relative; max-height: 300px; padding-bottom: 6px; }
+.sensibilidade .valores-estados th { position: sticky; top: 0; }
+.sensibilidade td { vertical-align: middle; }
+.sensibilidade td button { padding: 4px 8px; font-size: inherit; color: var(--accent); }
+.lab .fixar:disabled { color: var(--muted); cursor: default; border-color: var(--line); }
+.cabecalho-comparacao h4 { margin: 0; font-size: 16px; }
+.comparacao .table-wrap { margin-top: 12px; }
+.comparacao td, .comparacao th { vertical-align: middle; white-space: nowrap; }
+.comparacao td button { color: var(--accent); padding: 5px 9px; }
+.comparacao .remover {
+  color: var(--sub);
+  font-size: 17px;
+  line-height: 1;
+  background: transparent;
+  padding: 4px 7px;
+}
+.comparacao .remover:hover { color: var(--text); }
+
+@media screen {
+  .comparacao :is(th, td):first-child {
+    position: sticky;
+    left: 0;
+    background: var(--panel);
+    border-right: 1px solid var(--line);
+  }
+  .comparacao th:first-child { background: var(--panel2); }
+  @container (max-width: 590px) {
+    .lab .seletor-grafico .alternador { display: grid; grid-template-columns: 1fr 1fr 1fr; width: 100%; }
+    .lab .seletor-grafico button, .lab .eixo button, .lab .cabecalho-comparacao button {
+      padding: 6px 4px;
+      font-size: 11px;
+    }
+    .lab .eixo strong { font-size: 12px; }
+    .lab .sensibilidade .plot-wrap text { font-size: 19px; }
+    .lab .valores-estados table { min-width: 0; }
+    .lab .valores-estados :is(td, th) { font-size: 11px; padding-inline: 5px; }
+    .lab .valores-estados td button { padding-inline: 5px; }
+    .lab .comparacao td button { font-size: 11px; }
+  }
+}
+
+@media print {
+  .comparacao td, .comparacao th { padding: 4px; font-size: 9pt; }
+  .comparacao .table-wrap { overflow: visible; }
+  .comparacao .cabecalho-comparacao, .comparacao .mini-note { break-after: avoid; }
+}

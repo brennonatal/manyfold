@@ -95,3 +95,14 @@ for (const dialogo of document.querySelectorAll("dialog")) {
     if (evento.target === dialogo) dialogo.close();
   });
 }
+
+const hipoteses = document.querySelectorAll<HTMLButtonElement>("[data-hipotese]");
+for (const botao of hipoteses) {
+  botao.addEventListener("click", () => {
+    const foco = botao.dataset.hipotese;
+    for (const opcao of hipoteses) opcao.setAttribute("aria-pressed", String(opcao === botao));
+    for (const canal of document.querySelectorAll<HTMLElement>("[data-canal]")) {
+      canal.hidden = !!foco && canal.dataset.canal !== foco;
+    }
+  });
+}

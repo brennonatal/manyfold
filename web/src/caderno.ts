@@ -3,6 +3,9 @@ import { z } from "astro/zod";
 import { createHash } from "node:crypto";
 import { load } from "cheerio";
 import { parse } from "yaml";
+import { lerHistorico } from "./historico-git";
+import { conferirRelacoes } from "./relacoes";
+import autoria from "../../knowledge/autoria.yaml?raw";
 import estado from "../../knowledge/STATE.md?raw";
 import { lerRegistro } from "../../core/registro";
 
@@ -77,13 +80,15 @@ export async function compor() {
   const notas = await getCollection("notas");
   const secoes = [...capitulos, ["experimentos"], ["diario"]].map(([id]) => id);
 
+  const ids = new Set(notas.map(n => n.data.id));
   for (const { data } of notas) {
+    conferirRelacoes(data.id, data.relacoes, ids);
     if (!secoes.includes(data.capitulo)) throw Error("Capítulo desconhecido em " + data.id);
   }
   const unidades = await Promise.all(notas.map(async (nota) => ({
     ...nota.data,
     hash: versao(JSON.stringify([nota.data, nota.body, nota.data.implementacao?.map(lerCodigo)])),
-    caminho: nota.filePath?.split("knowledge/").pop(),
+    caminho: nota.filePath!.split("knowledge/").pop()!,
     Content: (await render(nota)).Content,
   })));
   const secao = (id: string) => {
@@ -115,7 +120,11 @@ export async function compor() {
       id, hash, titulo: `Execução · S${p.T} ≥ ${p.k} · semente ${p.semente}`,
     })),
   ];
-  return { secao, mapa, projeto, foco, fontesCodigo, destaque, historico, revisoes };
+  const creditos = z.record(z.string().regex(/^[0-9a-f]{40}$/), z.object({
+    agente: texto.optional(), origem: texto.optional(), revisadoPor: texto.optional(),
+  }).strict()).parse(parse(autoria) ?? {});
+  const atividade = lerHistorico(mapa, registros.map(r => r.id), creditos);
+  return { secao, mapa, projeto, foco, fontesCodigo, destaque, historico, revisoes, ...atividade };
 }
 
 export type Caderno = Awaited<ReturnType<typeof compor>>;

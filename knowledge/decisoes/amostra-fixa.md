@@ -4,7 +4,24 @@ tipo: decisao
 titulo: Manter a amostra fixa
 resumo: Isolar o efeito do limiar e da inclinação.
 status: adotada no simulador
-relacoes: [setor-binomial, monte-carlo, intencao-externa]
+intuicao: Ao mudar o limiar, volte a contar os acertos nos mesmos caminhos. Sortear outros caminhos ao mesmo tempo misturaria dois efeitos.
+esquema:
+  - passo: Uma amostra
+    detalhe: Fixe T, r, N e semente. Isso mantém as mesmas contagens por estado.
+  - passo: Dois limiares
+    detalhe: Mude apenas k para contar outros estados como acerto.
+  - passo: Comparar acertos
+    detalhe: A diferença vem da regra aplicada. Para estudar a variação amostral, mude a semente.
+relacoes:
+  - alvo: setor-binomial
+    tipo: delimita
+    motivo: As duas leituras usam as mesmas contagens finais, com limiares diferentes.
+  - alvo: monte-carlo
+    tipo: aplica
+    motivo: A comparação reaproveita as frequências da amostra de referência.
+  - alvo: intencao-externa
+    tipo: delimita
+    motivo: Isolar o efeito de um parâmetro no simulador não testa a hipótese física.
 capitulo: diario
 ordem: 1
 historico:

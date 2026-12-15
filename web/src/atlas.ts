@@ -6,6 +6,9 @@ const tipo = atlas.querySelector<HTMLSelectElement>("#atlas-tipo")!;
 const indice = atlas.querySelector<HTMLElement>(".atlas-opcoes")!;
 const entrada = atlas.querySelector<HTMLElement>(".atlas-entrada")!;
 const saida = atlas.querySelector<HTMLElement>(".atlas-saida")!;
+const filtro = atlas.querySelector<HTMLSelectElement>("#atlas-relacao")!;
+const molde = atlas.querySelector<HTMLTemplateElement>("#atlas-no")!;
+const motivos = atlas.querySelector<HTMLDialogElement>("#atlas-motivos")!;
 const normalizar = (texto: string) => texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 const notas = Array.from(atlas.querySelectorAll<HTMLElement>("[data-assunto]"), artigo => {
@@ -17,10 +20,16 @@ const notas = Array.from(atlas.querySelectorAll<HTMLElement>("[data-assunto]"), 
     classe: artigo.querySelector(".atlas-classe")!.textContent!,
     pesquisa: normalizar([id, titulo.textContent, artigo.querySelector("p")!.textContent,
       artigo.querySelector(".atlas-status")!.textContent].join(" ")),
-    relacoes: new Set(artigo.dataset.relacoes!.split(" ")),
+    relacoes: Array.from(artigo.querySelectorAll<HTMLElement>("[data-alvo]"), item => ({
+      alvo: item.dataset.alvo!, tipo: item.dataset.relacao!,
+      direta: item.querySelector("em")!.textContent!, inversa: item.dataset.inversa!,
+      motivo: item.querySelector("span")!.textContent!,
+    })),
   };
 });
 type Nota = typeof notas[number];
+type Ligacao = Nota["relacoes"][number] & { ida: boolean };
+type Vizinho = { nota: Nota; ligacoes: Ligacao[] };
 
 function filtrar() {
   const termos = normalizar(busca.value.trim()).split(/\s+/);
@@ -34,8 +43,29 @@ function filtrar() {
   return visiveis;
 }
 
+function justificar(centro: Nota, { nota, ligacoes }: Vizinho) {
+  const lista = motivos.querySelector(".atlas-justificativas")!;
+  lista.replaceChildren();
+  for (const { ida, direta, motivo } of ligacoes) {
+    // A justificativa é apresentada na direção da nota que declarou a relação.
+    const [origem, destino] = ida ? [centro, nota] : [nota, centro];
+    const item = document.createElement("div");
+    const rotulo = document.createElement("em");
+    rotulo.textContent = direta;
+    const texto = document.createElement("p");
+    texto.textContent = motivo;
+    const link = document.createElement("a");
+    link.href = "#" + origem.id;
+    link.textContent = "Abrir nota de origem →";
+    link.addEventListener("click", () => motivos.close());
+    item.append(origem.titulo.textContent!, " ", rotulo, " ", destino.titulo.textContent!, texto, link);
+    lista.append(item);
+  }
+  motivos.showModal();
+}
+
 // Cada grupo usa linhas de mesma altura. As curvas chegam ao meio de cada linha.
-function desenhar(ramo: HTMLElement, vizinhas: Nota[], centro: Nota) {
+function desenhar(ramo: HTMLElement, vizinhas: Vizinho[], centro: Nota) {
   ramo.replaceChildren();
   if (!vizinhas.length) return;
   const fios = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -43,29 +73,34 @@ function desenhar(ramo: HTMLElement, vizinhas: Nota[], centro: Nota) {
   fios.setAttribute("preserveAspectRatio", "none");
   fios.setAttribute("aria-hidden", "true");
   ramo.append(fios);
-  for (const [i, nota] of vizinhas.entries()) {
-    const reciproca = centro.relacoes.has(nota.id) && nota.relacoes.has(centro.id);
+  for (const [i, vizinho] of vizinhas.entries()) {
+    const { nota, ligacoes } = vizinho;
+    const reciproca = ligacoes.some(l => l.ida) && ligacoes.some(l => !l.ida);
     const y = 100 * (i + 0.5) / vizinhas.length;
     const curva = document.createElementNS(fios.namespaceURI, "path");
     curva.setAttribute("d", `M0 50 C50 50 50 ${y} 100 ${y}`);
     if (reciproca) curva.classList.add("reciproca");
     fios.append(curva);
 
-    const botao = document.createElement("button");
-    botao.type = "button";
+    const no = molde.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    no.dataset.tipo = nota.artigo.dataset.tipo;
+    const botao = no.querySelector("button")!;
+    const verbos = [...new Set(ligacoes.map(l => l.ida ? l.direta : l.inversa))].join(" · ");
     botao.dataset.vizinho = nota.id;
-    botao.dataset.tipo = nota.artigo.dataset.tipo;
-    const relacao = reciproca ? "Relação recíproca" : ramo === entrada ? "Aponta para o assunto" : "Apontado pelo assunto";
-    botao.setAttribute("aria-label", nota.titulo.textContent + " · " + relacao);
-    const classe = document.createElement("span");
-    classe.textContent = nota.classe;
-    classe.className = "atlas-classe";
-    const seta = document.createElement("b");
+    botao.setAttribute("aria-label", `${centro.titulo.textContent} ${verbos} ${nota.titulo.textContent}`);
+    botao.querySelector(".atlas-classe")!.textContent = nota.classe;
+    botao.querySelector(".atlas-verbo")!.textContent = verbos;
+    botao.querySelector("strong")!.textContent = nota.titulo.textContent;
+    const seta = botao.querySelector("b")!;
     seta.textContent = reciproca ? "↔" : "→";
     if (reciproca) seta.classList.add("reciproca");
-    botao.append(classe, nota.titulo.textContent!, seta);
     botao.addEventListener("click", () => focar(nota, true));
-    ramo.append(botao);
+    const motivo = no.querySelector<HTMLButtonElement>("[data-motivo]")!;
+    motivo.dataset.motivo = nota.id;
+    motivo.title = "Ver motivo da relação com " + nota.titulo.textContent;
+    motivo.setAttribute("aria-label", motivo.title);
+    motivo.addEventListener("click", () => justificar(centro, vizinho));
+    ramo.append(no);
   }
 }
 
@@ -77,24 +112,47 @@ function mostrarSelecao() {
   }
 }
 
-function focar(centro: Nota, moverFoco = false) {
-  const entradas: Nota[] = [], saidas: Nota[] = [], duplas: Nota[] = [];
-  for (const nota of notas) {
-    nota.botao.setAttribute("aria-pressed", String(nota === centro));
-    nota.artigo.classList.toggle("selecionado", nota === centro);
-    if (nota === centro) continue;
-    const vem = nota.relacoes.has(centro.id);
-    const vai = centro.relacoes.has(nota.id);
-    if (vem && vai) duplas.push(nota);
-    else if (vem) entradas.push(nota);
-    else if (vai) saidas.push(nota);
+function atualizarMapa(centro: Nota, vizinhos: Vizinho[]) {
+  const entradas: Vizinho[] = [], saidas: Vizinho[] = [], duplas: Vizinho[] = [];
+  for (const { nota, ligacoes } of vizinhos) {
+    const ativas = ligacoes.filter(l => !filtro.value || l.tipo === filtro.value);
+    if (!ativas.length) continue;
+    const vem = ativas.some(l => !l.ida);
+    const vai = ativas.some(l => l.ida);
+    const grupo = vem && vai ? duplas : vem ? entradas : saidas;
+    grupo.push({nota, ligacoes: ativas});
   }
   // Cada vizinho aparece uma vez, inclusive quando as duas notas se referem uma à outra.
-  for (const nota of duplas) (entradas.length <= saidas.length ? entradas : saidas).push(nota);
+  for (const item of duplas) (entradas.length <= saidas.length ? entradas : saidas).push(item);
   desenhar(entrada, entradas, centro);
   desenhar(saida, saidas, centro);
   const total = entradas.length + saidas.length;
   atlas.querySelector("#atlas-contagem")!.textContent = total === 1 ? "1 conexão" : total + " conexões";
+}
+
+function focar(centro: Nota, moverFoco = false) {
+  const vizinhos: Vizinho[] = [];
+  const opcoes = new Map<string, Set<string>>();
+  for (const nota of notas) {
+    nota.botao.setAttribute("aria-pressed", String(nota === centro));
+    nota.artigo.classList.toggle("selecionado", nota === centro);
+    if (nota === centro) continue;
+    const ligacoes = [
+      ...centro.relacoes.filter(l => l.alvo === nota.id).map(l => ({ ...l, ida: true })),
+      ...nota.relacoes.filter(l => l.alvo === centro.id).map(l => ({ ...l, ida: false })),
+    ];
+    if (!ligacoes.length) continue;
+    vizinhos.push({ nota, ligacoes });
+    for (const l of ligacoes) {
+      if (!opcoes.has(l.tipo)) opcoes.set(l.tipo, new Set());
+      opcoes.get(l.tipo)!.add(l.ida ? l.direta : l.inversa);
+    }
+  }
+  filtro.replaceChildren(new Option("Todas as relações", ""));
+  for (const [tipo, verbos] of opcoes) filtro.add(new Option([...verbos].join(" / "), tipo));
+  filtro.disabled = !opcoes.size;
+  filtro.onchange = () => atualizarMapa(centro, vizinhos);
+  atualizarMapa(centro, vizinhos);
   if (centro.botao.hidden) {
     tipo.value = busca.value = "";
     filtrar();
@@ -119,6 +177,7 @@ tipo.addEventListener("change", () => {
   if (itens.length && !itens.some(nota => nota.artigo.classList.contains("selecionado"))) focar(itens[0]);
 });
 window.addEventListener("hashchange", () => {
+  if (motivos.open) motivos.close();
   if (location.hash === "#atlas") mostrarSelecao();
 });
 document.addEventListener("click", evento => {

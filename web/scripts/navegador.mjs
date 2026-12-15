@@ -11,6 +11,38 @@ const impressos = ["top", "atlas", "laboratorio-monte-carlo", "laboratorio-medid
 const paineis = ["inicio", "biblioteca", ...impressos];
 const visiveis = paineis.map(id => `#${id}:visible`).join(", ");
 
+async function conferirSeries(p, js) {
+  assert(await p.isVisible('#series-execucoes[data-escala="log"]'));
+  // O ensaio de referência pode mudar de posição quando outras séries são adicionadas.
+  const series = p.locator(".serie-execucoes");
+  const indice = await series.evaluateAll(itens => itens.findIndex(item =>
+    item.querySelector('[data-registro="execucao-setor-8"]') && item.querySelector('[data-registro="execucao-setor-12"]')));
+  assert(indice >= 0, "Os dois setores de referência devem ser comparáveis");
+  if (js && indice !== 0) await p.selectOption("#grupo-execucoes", String(indice));
+  const serie = series.nth(indice);
+  const pontos = serie.locator(".ponto-serie:visible");
+  const total = await serie.locator(".ponto-serie").count();
+  assert.equal(await pontos.count(), total);
+  const aviso = serie.locator('[data-registro="execucao-setor-12"] .sem-acertos');
+  assert(await aviso.isVisible());
+  assert.deepEqual(await aviso.locator("strong").allTextContents(), ["0,345", "70,838%"]);
+  if (!js) return;
+  const filtro = serie.locator(".filtro-execucoes");
+  await filtro.selectOption("execucao-setor-12");
+  assert.equal(await pontos.count(), 1);
+  assert.equal(await pontos.getAttribute("data-registro"), "execucao-setor-12");
+  assert(await p.isVisible('.quadro-execucoes a[href="#execucao-setor-8"]'));
+  assert(await p.isVisible("#execucao-setor-8.execucao"));
+  await p.selectOption("#escala-execucoes", "linear");
+  assert.equal(await p.getAttribute("#series-execucoes", "data-escala"), "linear");
+  assert(await serie.locator(".marcas-lineares span").first().isVisible());
+  assert.equal(await pontos.count(), 1);
+  await p.selectOption("#escala-execucoes", "log");
+  assert(await serie.locator(".marcas-log span").first().isVisible());
+  await filtro.selectOption("");
+  assert.equal(await pontos.count(), total);
+}
+
 async function conferir(url, width, js) {
   const p = await navegador.newPage({
     javaScriptEnabled: js, reducedMotion: "reduce",
@@ -105,6 +137,32 @@ async function conferir(url, width, js) {
   }
   await abrirAba("diario");
   assert(await p.locator("#diario .marco").count() >= 3);
+  if (await p.locator(".entrega").count()) {
+    await p.locator(".entrega summary").first().click();
+    assert.match(await p.locator(".entrega[open] .credito").innerText(), /Autoria[\s\S]*Origem[\s\S]*Revisão/);
+    await verificarLargura();
+    if (js) {
+      const filtro = p.locator("#filtro-agente");
+      await filtro.selectOption("1");
+      assert(await p.locator(".entrega:visible").count() >= 1);
+      assert.equal(await p.locator('.entrega:visible:not([data-filtro="1"])').count(), 0);
+      await filtro.selectOption("0");
+      const link = p.locator(".entrega:visible a[data-entrega]").first();
+      if (await link.count()) {
+        const item = link.locator("xpath=ancestor::details");
+        if (!await link.isVisible()) await item.locator("summary").click();
+        const id = await link.getAttribute("data-versao");
+        await link.click();
+        await conferirPainel("diario");
+        assert.equal(new URL(p.url()).hash, "#versoes");
+        assert.equal(await p.inputValue("#nota-versao"), id);
+        assert.match(await valor("diferencas"), /Texto da nota[\s\S]*Contexto e relações/);
+      }
+    }
+  }
+  await abrirAba("inicio");
+  await p.click('.resumo-entregas a[href="#contribuicoes"]');
+  await conferirPainel("diario");
   await abrirAba("inicio");
   await p.click(".abertura .primary");
   await conferirPainel("top");
@@ -122,6 +180,41 @@ async function conferir(url, width, js) {
   await p.click('.navlink[href="#intencao"]');
   assert.equal(new URL(p.url()).hash, "#intencao");
   assert(await p.locator("#intencao .katex-display").first().isVisible());
+  await p.click('.navlink[href="#conceitos"]');
+  assert.equal(await p.locator(".canais article:visible").count(), 3);
+  await p.click("#intencao-externa .contexto > summary");
+  const passos = p.locator("#intencao-externa .esquema details");
+  assert.equal(await passos.count(), 3);
+  for (const passo of await passos.all()) {
+    await passo.locator("summary").click();
+    assert(await passo.locator("p").isVisible());
+    await verificarLargura();
+  }
+  if (js) {
+    await p.click('[data-hipotese="H₁"]');
+    assert.equal(await p.locator(".canais article:visible").count(), 1);
+    assert(await p.isVisible('[data-canal="H₁"]'));
+    await p.click('[data-hipotese=""]');
+    assert.equal(await p.locator(".canais article:visible").count(), 3);
+    await p.click('#intencao-externa a[data-versao]');
+    await conferirPainel("diario");
+    assert.equal(await p.inputValue("#nota-versao"), "intencao-externa");
+    await p.selectOption("#nota-versao", "mudanca-de-medida");
+    const opcoes = await p.locator("#versao-antes option").count();
+    if (opcoes > 0) {
+      assert.match(await valor("diferencas"), /Texto da nota/);
+      assert.equal(await p.locator("#diferencas script").count(), 0);
+      if (opcoes > 1) {
+        await p.selectOption("#versao-depois", "1");
+        assert.equal(await p.inputValue("#versao-antes"), "2");
+        await p.selectOption("#versao-antes", "1");
+        assert.equal(await p.inputValue("#versao-depois"), "0");
+      }
+    } else assert.match(await valor("diferencas"), /não há duas versões/);
+    await p.click("#ler-versao");
+    await conferirPainel("top");
+    assert.equal(new URL(p.url()).hash, "#mudanca-de-medida");
+  }
   await abrirAba("atlas");
   await p.click('.mapa a[href="#mudanca-de-medida"]');
   await conferirPainel("top");
@@ -135,6 +228,21 @@ async function conferir(url, width, js) {
     await p.click("#mudanca-de-medida [data-atlas]");
     await conferirPainel("atlas");
     assert.equal(await p.innerText("#atlas-foco .selecionado h3"), "Mudança de medida");
+    await p.click('[data-motivo="intencao-externa"]');
+    const motivos = p.locator("#atlas-motivos");
+    assert(await motivos.isVisible());
+    const justificativas = await motivos.locator("p").allTextContents();
+    assert.equal(justificativas.length, 2);
+    assert(justificativas.every(texto => texto.trim()));
+    assert.deepEqual(await motivos.locator("a").evaluateAll(links => links.map(a => a.hash).sort()),
+      ["#intencao-externa", "#mudanca-de-medida"]);
+    await p.keyboard.press("Escape");
+    await motivos.waitFor({ state: "hidden" });
+    await p.selectOption("#atlas-relacao", "deriva");
+    assert.match(await p.innerText('[data-vizinho="medida-de-referencia"] .atlas-verbo'), /deriva de/);
+    assert(!(await p.isVisible('[data-vizinho="intencao-externa"]')));
+    await p.selectOption("#atlas-relacao", "");
+    assert(await p.isVisible('[data-vizinho="intencao-externa"]'));
     await p.click('.mapa a[href="#mudanca-de-medida"]');
   }
   await p.click('#mudanca-de-medida a[href="#laboratorio-medida"]');
@@ -148,6 +256,7 @@ async function conferir(url, width, js) {
     assert.equal(await p.locator("button:visible").count(), 0);
     assert(await p.isVisible("#seedOut"));
     await abrirAba("experimentos");
+    await conferirSeries(p, js);
     assert.equal(await p.locator(".execucao a.primary:visible").count(), 0);
     await abrirAba("diario");
     await abrirAba("top");
@@ -186,6 +295,23 @@ async function conferir(url, width, js) {
   assert.equal(await valor("exactMetric"), await valor("inclinedMetric"));
   assert.notEqual(await p.getAttribute("#mcPlot .massa-inclinada", "d"), inclinada);
   await botao("Mostrar todos");
+  await botao("Sensibilidade");
+  const cursor = p.locator(".sensibilidade [role=slider]");
+  assert(await p.isVisible('#sensitivityPlot[data-eixo="k"][data-valor="12"]'));
+  await cursor.press("ArrowLeft");
+  assert.equal(await p.inputValue("#threshold"), "11");
+  await cursor.press("End");
+  await botao("Inclinação λ");
+  await cursor.press("ArrowRight");
+  assert(await p.isVisible('#sensitivityPlot[data-eixo="lambda"][data-valor="0.05"]'));
+  assert.equal(await p.inputValue("#tilt"), "0.05");
+  assert.equal(await valor("exactMetric"), "0,006895%");
+  assert.notEqual(await valor("inclinedMetric"), await valor("exactMetric"));
+  await p.click(".sensibilidade summary");
+  assert.match(await p.innerText('.sensibilidade tr[aria-current="true"]'), /0,05\s+0,006895%/);
+  await cursor.press("ArrowLeft");
+  await botao("Distribuição final");
+  assert.deepEqual(await amostra(), antes);
   await abrirAba("diario");
   await p.goBack();
   await conferirPainel("laboratorio-monte-carlo");
@@ -248,6 +374,7 @@ async function conferir(url, width, js) {
   assert.equal(new URL(p.url()).hash, "#diario");
   for (let i = 0; i < 2; i++) {
     await abrirAba("experimentos");
+    if (i === 0) await conferirSeries(p, js);
     await p.locator("#execucao-setor-12 a.primary").click();
     await p.waitForURL(/k=12.*#laboratorio-monte-carlo/);
     await conferirPainel("laboratorio-monte-carlo");
@@ -258,11 +385,23 @@ async function conferir(url, width, js) {
   await botao("Evento raro");
   assert.equal(await valor("exactMetric"), "0,006895%");
   await botao("Fixar para comparar");
+  const fixos = p.locator(".comparacao thead th[data-fixo]");
+  assert(await p.getByRole("button", { name: "Adicionar cenário" }).isDisabled());
+  await p.locator("#threshold").fill("9");
+  await botao("Adicionar cenário");
+  assert.equal(await fixos.count(), 2);
   await abrirAba("experimentos");
   await p.locator("#execucao-setor-8 a.primary").click();
   await conferirPainel("laboratorio-monte-carlo");
   assert.equal(await valor("exactMetric"), "11,174%");
+  assert.equal(await fixos.count(), 2);
+  await botao("Remover cenário 2");
+  assert.equal(await fixos.count(), 1);
   assert.match(await p.innerText(".comparacao"), /0\s+539/);
+  await botao("Aplicar cenário 1");
+  assert.equal(await p.inputValue("#threshold"), "12");
+  await botao("Encerrar comparação");
+  assert.equal(await fixos.count(), 0);
   await p.locator("#steps").fill("30");
   await p.locator("#rate").fill("0.05");
   await p.locator("#threshold").fill("30");
